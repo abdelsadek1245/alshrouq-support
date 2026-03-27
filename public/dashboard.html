@@ -1,0 +1,3520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlShrouq Support — Agent Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy: #1a1a2e;
+      --navy-light: #16213e;
+      --bg: #f0f2f5;
+      --card: #fff;
+      --border: #e5e7eb;
+      --text: #333;
+      --text-light: #666;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+    }
+
+    /* ===== DARK MODE ===== */
+    [data-theme="dark"] {
+      --navy: #818cf8;
+      --navy-light: #312e81;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-light: #94a3b8;
+    }
+    [data-theme="dark"] body { background: var(--bg); color: var(--text); }
+    [data-theme="dark"] .topnav { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    [data-theme="dark"] .ticket-item { background: var(--card); }
+    [data-theme="dark"] .ticket-item.selected { background: #1e3a5f; border-color: var(--blue); }
+    [data-theme="dark"] .filter-btn { background: var(--card); color: var(--text-light); border-color: var(--border); }
+    [data-theme="dark"] .filter-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    [data-theme="dark"] .kpi-card { background: #0f172a; }
+    [data-theme="dark"] .kpi-card .kpi-value { color: var(--text); }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
+      background: #1e293b; color: var(--text); border-color: var(--border);
+    }
+    [data-theme="dark"] .modal-box { background: #1e293b; color: var(--text); }
+    [data-theme="dark"] .chat-msg.user { background: #1e293b; }
+    [data-theme="dark"] .chat-msg.agent { background: #172554; }
+    [data-theme="dark"] .chat-msg.assistant { background: #1a2e1a; }
+    [data-theme="dark"] .report-section { background: var(--card); }
+    [data-theme="dark"] .stat-box { background: #0f172a; }
+    [data-theme="dark"] .log-item { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .template-item { background: #0f172a; border-color: var(--border); }
+    [data-theme="dark"] .tab-bar { background: var(--card); border-bottom-color: var(--border); }
+    [data-theme="dark"] .adv-filters { background: #0f172a; border-color: var(--border); }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== LAYOUT ===== */
+    .layout { display: flex; flex-direction: column; height: 100vh; }
+
+    /* ===== TOP NAV ===== */
+    .topnav {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff; padding: 12px 24px;
+      display: flex; align-items: center; gap: 14px;
+      flex-shrink: 0; z-index: 10; transition: background 0.5s;
+    }
+    .topnav .logo {
+      width: 36px; height: 36px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: var(--navy); font-size: 12px; flex-shrink: 0;
+    }
+    .topnav h1 { font-size: 16px; flex: 1; }
+    .topnav .conn-status {
+      font-size: 11px; padding: 3px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+    }
+    .topnav .conn-status.online { background: rgba(16,185,129,0.3); }
+    .topnav .conn-status.offline { background: rgba(239,68,68,0.3); }
+    .topnav .nav-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-family: inherit; transition: background 0.2s;
+    }
+    .topnav .nav-btn:hover { background: rgba(255,255,255,0.22); }
+    .topnav .user-info {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; margin-left: 8px;
+    }
+    .topnav .user-info .user-name { font-weight: 600; }
+    .topnav .user-info .user-role {
+      font-size: 10px; background: rgba(255,255,255,0.15);
+      padding: 2px 8px; border-radius: 8px;
+    }
+    .topnav .logout-btn {
+      background: rgba(239,68,68,0.3); border: none; color: #fff;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-family: inherit; transition: background 0.2s;
+    }
+    .topnav .logout-btn:hover { background: rgba(239,68,68,0.5); }
+    .nav-btn.manage-btn { background: rgba(139,92,246,0.3); }
+    .nav-btn.manage-btn:hover { background: rgba(139,92,246,0.5); }
+
+    /* ===== KPI BAR ===== */
+    .kpi-bar {
+      display: flex; gap: 12px; padding: 14px 24px;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      flex-shrink: 0; overflow-x: auto;
+    }
+    .kpi-card {
+      flex: 1; min-width: 120px; background: var(--bg);
+      border-radius: 12px; padding: 12px 16px; text-align: center;
+      transition: transform 0.2s; cursor: pointer;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-card .kpi-value { font-size: 26px; font-weight: 700; color: var(--navy); }
+    .kpi-card .kpi-label { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+    .kpi-card.green .kpi-value { color: var(--green); }
+    .kpi-card.orange .kpi-value { color: var(--orange); }
+    .kpi-card.red .kpi-value { color: var(--red); }
+    .kpi-card.blue .kpi-value { color: var(--blue); }
+    .kpi-card.purple .kpi-value { color: var(--purple); }
+
+    /* ===== MAIN AREA ===== */
+    .main { flex: 1; display: flex; overflow: hidden; }
+
+    /* ===== LEFT PANEL ===== */
+    .ticket-panel {
+      width: 400px; min-width: 320px; background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .ticket-panel-header {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .tp-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .tp-top-row h3 { font-size: 14px; color: var(--navy); }
+    .search-box { display: flex; gap: 6px; }
+    .search-box input {
+      flex: 1; padding: 7px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 12px; outline: none; font-family: inherit;
+    }
+    .search-box input:focus { border-color: var(--blue); }
+    .filters { display: flex; gap: 5px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 4px 10px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 11px; cursor: pointer; font-family: inherit;
+      transition: all 0.2s; color: var(--text-light); position: relative;
+    }
+    .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .filter-btn:hover:not(.active) { border-color: var(--navy); color: var(--navy); }
+    .filter-btn .count-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--red); color: #fff; font-size: 9px;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .filter-btn .count-badge.hide { display: none; }
+
+    .ticket-list { flex: 1; overflow-y: auto; padding: 6px; }
+    .ticket-item {
+      padding: 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      margin-bottom: 6px; cursor: pointer; transition: all 0.15s; background: #fff;
+    }
+    .ticket-item:hover { border-color: var(--navy); }
+    .ticket-item.selected { border-color: var(--blue); background: #eff6ff; }
+    .ticket-item.escalated-highlight { border-left: 3px solid var(--orange); }
+    .ticket-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .ticket-item .order-id { font-weight: 600; font-size: 13px; color: var(--navy); }
+    .ticket-item .ticket-time { font-size: 10px; color: var(--text-light); }
+    .ticket-item-mid { display: flex; gap: 5px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+    .badge.open { background: #dbeafe; color: #1d4ed8; }
+    .badge.ai_active { background: #e0e7ff; color: #4338ca; }
+    .badge.escalated { background: #fef3c7; color: #b45309; }
+    .badge.closed { background: #d1fae5; color: #065f46; }
+    .badge.driver { background: #f0f4ff; color: #3b5998; }
+    .badge.restaurant { background: #fdf2f8; color: #be185d; }
+    .ticket-item .ticket-info { font-size: 11px; color: var(--text-light); }
+    .ticket-empty { text-align: center; padding: 40px 20px; color: var(--text-light); font-size: 13px; }
+
+    /* ===== RIGHT PANEL ===== */
+    .detail-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+    .detail-empty {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: var(--text-light); gap: 10px;
+    }
+    .detail-empty .icon { font-size: 48px; opacity: 0.25; }
+    .detail-empty p { font-size: 13px; }
+
+    .detail-header {
+      padding: 12px 18px; background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: none; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .detail-header.show { display: flex; }
+    .dh-row1 { display: flex; justify-content: space-between; align-items: center; }
+    .dh-row1 .left { display: flex; gap: 10px; align-items: center; }
+    .dh-row1 .detail-title { font-weight: 700; font-size: 15px; color: var(--navy); }
+    .mobile-back {
+      display: none; background: none; border: none; font-size: 20px;
+      cursor: pointer; color: var(--navy); padding: 2px;
+    }
+    .detail-actions { display: flex; gap: 6px; }
+    .action-btn {
+      padding: 6px 14px; border-radius: 8px; border: none;
+      font-size: 11px; cursor: pointer; font-family: inherit;
+      font-weight: 600; transition: all 0.2s;
+    }
+    .action-btn.close-ticket { background: var(--green); color: #fff; }
+    .action-btn.close-ticket:hover { background: #059669; }
+    .action-btn.escalate-ticket { background: var(--orange); color: #fff; }
+    .action-btn.escalate-ticket:hover { background: #d97706; }
+    .action-btn.reopen-ticket { background: var(--blue); color: #fff; }
+    .action-btn.reopen-ticket:hover { background: #2563eb; }
+
+    .ticket-info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+    }
+    .info-chip { background: var(--bg); padding: 6px 10px; border-radius: 8px; font-size: 11px; }
+    .info-chip .label { color: var(--text-light); font-size: 10px; display: block; }
+    .info-chip .value { color: var(--navy); font-weight: 600; }
+
+    /* ===== CHAT ===== */
+    .chat-area {
+      flex: 1; overflow-y: auto; padding: 14px 18px;
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .chat-area.show { display: flex; }
+    .chat-msg {
+      max-width: 72%; padding: 10px 14px; border-radius: 14px;
+      font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    }
+    .chat-msg.user { background: var(--navy); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-msg.assistant { background: var(--card); color: var(--text); align-self: flex-start; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chat-msg.agent { background: #dbeafe; color: #1e40af; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-msg .msg-meta { font-size: 10px; opacity: 0.5; margin-top: 3px; display: block; }
+    .chat-date-divider {
+      text-align: center; font-size: 10px; color: var(--text-light);
+      padding: 4px 12px; margin: 4px auto; background: var(--bg); border-radius: 10px;
+    }
+
+    /* ===== QUICK REPLIES ===== */
+    .quick-replies {
+      display: none; padding: 6px 18px; gap: 6px; background: var(--card);
+      border-top: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0;
+    }
+    .quick-replies.show { display: flex; }
+    .qr-btn {
+      padding: 5px 12px; border-radius: 16px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 11px; cursor: pointer; font-family: inherit;
+      color: var(--text-light); transition: all 0.15s;
+    }
+    .qr-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+
+    /* ===== REPLY BAR ===== */
+    .reply-bar {
+      padding: 10px 18px; background: var(--card);
+      border-top: 1px solid var(--border);
+      display: none; gap: 8px; align-items: center; flex-shrink: 0;
+    }
+    .reply-bar.show { display: flex; }
+    .reply-bar input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 20px; font-size: 13px; outline: none; font-family: inherit;
+    }
+    .reply-bar input:focus { border-color: var(--blue); }
+    .reply-bar .reply-send {
+      padding: 8px 18px; background: var(--blue); color: #fff;
+      border: none; border-radius: 20px; cursor: pointer;
+      font-size: 12px; font-family: inherit; font-weight: 600;
+    }
+    .reply-bar .reply-send:hover { background: #2563eb; }
+    .reply-bar .toggle-qr {
+      background: none; border: 1.5px solid var(--border); border-radius: 50%;
+      width: 34px; height: 34px; cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-light); transition: all 0.15s; flex-shrink: 0;
+    }
+    .reply-bar .toggle-qr:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ===== TAB BAR ===== */
+    .tab-bar {
+      display: flex; gap: 0; background: var(--card);
+      border-bottom: 2px solid var(--border); flex-shrink: 0; padding: 0 24px;
+    }
+    .tab-btn {
+      padding: 10px 20px; border: none; background: none; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      color: var(--text-light); border-bottom: 2px solid transparent;
+      margin-bottom: -2px; transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-content { display: none; flex: 1; overflow: hidden; }
+    .tab-content.active { display: flex; }
+
+    /* ===== ADVANCED FILTERS ===== */
+    .adv-filters {
+      display: none; padding: 8px 14px; gap: 6px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; align-items: center; background: #fafbfc;
+    }
+    .adv-filters.show { display: flex; }
+    .adv-filters label { font-size: 11px; color: var(--text-light); font-weight: 600; }
+    .adv-filters input, .adv-filters select {
+      padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 11px; font-family: inherit; outline: none;
+    }
+    .adv-filters input:focus, .adv-filters select:focus { border-color: var(--blue); }
+    .adv-filter-btn {
+      padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 11px; cursor: pointer; font-family: inherit;
+      color: var(--text-light); transition: all 0.2s;
+    }
+    .adv-filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .adv-filter-btn.reset { color: var(--red); border-color: var(--red); }
+    .adv-filter-btn.reset:hover { background: #fef2f2; }
+
+    /* ===== REPORTS TAB ===== */
+    .reports-container {
+      flex: 1; overflow-y: auto; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .report-section { background: var(--card); border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+    .report-section h3 { font-size: 14px; color: var(--navy); margin-bottom: 14px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-box { background: var(--bg); border-radius: 10px; padding: 16px; }
+    .chart-box h4 { font-size: 12px; color: var(--text-light); margin-bottom: 10px; }
+    .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; }
+    .bar-label { font-size: 11px; color: var(--text); min-width: 100px; text-align: right; }
+    .bar-track { flex: 1; height: 22px; background: var(--border); border-radius: 6px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; display: flex; align-items: center; padding-left: 8px; }
+    .bar-fill span { font-size: 10px; font-weight: 700; color: #fff; white-space: nowrap; }
+    .donut-container { display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .donut-svg { width: 140px; height: 140px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 6px; }
+    .donut-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+    .donut-legend-color { width: 12px; height: 12px; border-radius: 3px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat-box { text-align: center; padding: 14px; background: var(--bg); border-radius: 10px; }
+    .stat-box .stat-val { font-size: 28px; font-weight: 700; color: var(--navy); }
+    .stat-box .stat-lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+    /* ===== LOGS TAB ===== */
+    .logs-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .logs-toolbar {
+      display: flex; gap: 8px; padding: 12px 18px; background: var(--card);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center;
+    }
+    .logs-toolbar select, .logs-toolbar input {
+      padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 12px; font-family: inherit; outline: none;
+    }
+    .logs-toolbar select:focus, .logs-toolbar input:focus { border-color: var(--blue); }
+    .logs-list { flex: 1; overflow-y: auto; padding: 8px 18px; }
+    .log-item {
+      display: flex; gap: 10px; padding: 8px 12px; margin-bottom: 4px;
+      border-radius: 8px; font-size: 12px; align-items: flex-start;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .log-item:hover { border-color: var(--blue); }
+    .log-level {
+      padding: 2px 8px; border-radius: 6px; font-size: 10px;
+      font-weight: 700; text-transform: uppercase; flex-shrink: 0;
+    }
+    .log-level.info { background: #dbeafe; color: #1d4ed8; }
+    .log-level.warn { background: #fef3c7; color: #b45309; }
+    .log-level.error { background: #fee2e2; color: #dc2626; }
+    .log-time { font-size: 10px; color: var(--text-light); flex-shrink: 0; min-width: 70px; }
+    .log-action { font-weight: 600; color: var(--navy); flex-shrink: 0; min-width: 130px; }
+    .log-details { color: var(--text-light); flex: 1; word-break: break-word; }
+    .log-user { font-size: 10px; color: var(--purple); flex-shrink: 0; }
+
+    /* ===== SCROLLBAR ===== */
+    .ticket-list::-webkit-scrollbar, .chat-area::-webkit-scrollbar { width: 4px; }
+    .ticket-list::-webkit-scrollbar-thumb, .chat-area::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .ticket-panel { width: 100%; min-width: 0; }
+      .detail-panel { display: none; }
+      .detail-panel.mobile-show { display: flex; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; }
+      .mobile-back { display: block; }
+      .kpi-bar { padding: 10px 12px; gap: 8px; }
+      .kpi-card { min-width: 90px; padding: 10px 8px; }
+      .kpi-card .kpi-value { font-size: 20px; }
+      .topnav h1 { display: none; }
+      .topnav { padding: 10px 14px; gap: 8px; }
+      .topnav .nav-btn { padding: 6px 10px; font-size: 11px; }
+      .tab-bar { overflow-x: auto; padding: 0 8px; }
+      .tab-btn { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+      .reports-container { padding: 12px; }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .topnav .user-info .user-role { display: none; }
+      .kpi-bar { gap: 6px; padding: 8px; }
+      .kpi-card { min-width: 75px; padding: 8px 6px; }
+      .kpi-card .kpi-value { font-size: 17px; }
+      .kpi-card .kpi-label { font-size: 9px; }
+    }
+    /* RTL adjustments */
+    [dir="rtl"] .ticket-panel { border-right: none; border-left: 1px solid var(--border); }
+    [dir="rtl"] .bar-label { text-align: left; }
+    [dir="rtl"] .ticket-item.escalated-highlight { border-left: none; border-right: 3px solid var(--orange); }
+    [dir="rtl"] .modal-box { text-align: right; }
+    .lang-toggle {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-family: inherit; transition: background 0.2s;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.22); }
+
+    /* ===== SLA BADGES ===== */
+    .sla-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
+    }
+    .sla-badge.ok { background: #d1fae5; color: #065f46; }
+    .sla-badge.warn { background: #fef3c7; color: #92400e; }
+    .sla-badge.breach { background: #fee2e2; color: #991b1b; }
+    .sla-info-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
+      margin: 4px 0;
+    }
+    .sla-info-chip.ok { background: #d1fae5; color: #065f46; }
+    .sla-info-chip.warn { background: #fef3c7; color: #92400e; }
+    .sla-info-chip.breach { background: #fee2e2; color: #991b1b; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 100;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--card); border-radius: 14px;
+      padding: 24px; width: 560px; max-width: 95vw;
+      max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    }
+    .modal-box h3 { font-size: 16px; margin-bottom: 16px; color: var(--navy); }
+    .modal-close {
+      float: right; background: none; border: none; font-size: 20px;
+      cursor: pointer; color: var(--text-light); line-height: 1;
+    }
+    [dir="rtl"] .modal-close { float: left; }
+    .modal-input {
+      width: 100%; padding: 8px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 13px; font-family: inherit;
+      color: var(--text); background: var(--bg); margin-bottom: 10px; outline: none;
+    }
+    .modal-input:focus { border-color: var(--blue); }
+    .modal-btn {
+      padding: 8px 20px; border-radius: 8px; border: none; cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+    }
+    .modal-btn.primary { background: var(--blue); color: #fff; }
+    .modal-btn.primary:hover { opacity: 0.88; }
+    .modal-btn.danger { background: var(--red); color: #fff; }
+    .modal-btn.secondary { background: var(--border); color: var(--text); }
+
+    /* ===== TEMPLATE LIST ===== */
+    .template-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .template-item {
+      padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; background: var(--bg); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .template-item:hover { border-color: var(--blue); }
+    .template-item-title { font-weight: 600; font-size: 13px; color: var(--navy); }
+    .template-item-content { font-size: 11px; color: var(--text-light); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .template-item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .template-category { font-size: 10px; background: #dbeafe; color: #1d4ed8; padding: 1px 7px; border-radius: 8px; }
+    .template-usage { font-size: 10px; color: var(--text-light); }
+    .template-actions { display: flex; gap: 6px; }
+    .template-actions button {
+      font-size: 10px; border: none; border-radius: 6px; padding: 3px 9px;
+      cursor: pointer; font-family: inherit;
+    }
+
+    /* ===== ORDER INFO ===== */
+    .order-info-box {
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin: 8px 0; font-size: 12px;
+    }
+    .order-info-box h4 { font-size: 13px; color: var(--navy); margin-bottom: 8px; }
+    .order-info-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--border); }
+    .order-info-row:last-child { border-bottom: none; }
+    .order-info-label { color: var(--text-light); }
+    .order-info-value { font-weight: 600; color: var(--text); }
+
+    /* ===== EXPORT / ADVANCED STATS ===== */
+    .export-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .export-row label { font-size: 12px; color: var(--text-light); }
+    .export-row input[type="date"] {
+      padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 7px;
+      font-size: 12px; font-family: inherit; background: var(--bg); color: var(--text);
+    }
+    .export-btn {
+      padding: 6px 16px; background: var(--green); color: #fff; border: none;
+      border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; font-family: inherit;
+    }
+    .export-btn:hover { opacity: 0.88; }
+    .adv-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .adv-stat-card { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
+    .adv-stat-val { font-size: 22px; font-weight: 700; color: var(--navy); }
+    .adv-stat-lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+    .agent-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .agent-table th { background: var(--bg); padding: 7px 10px; text-align: left; color: var(--text-light); font-weight: 600; }
+    .agent-table td { padding: 7px 10px; border-top: 1px solid var(--border); }
+    [dir="rtl"] .agent-table th { text-align: right; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 200;
+      transition: opacity 0.25s;
+    }
+    .sidebar-overlay.open { display: block; }
+    .sidebar {
+      position: fixed; top: 0; right: -300px; width: 280px; height: 100vh;
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      z-index: 201; display: flex; flex-direction: column;
+      transition: right 0.28s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: -4px 0 24px rgba(0,0,0,0.35);
+    }
+    .sidebar.open { right: 0; }
+    [dir="rtl"] .sidebar { right: auto; left: -300px; }
+    [dir="rtl"] .sidebar.open { left: 0; }
+    .sidebar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-head .brand { display: flex; align-items: center; gap: 10px; color: #fff; }
+    .sidebar-head .brand .logo-sm {
+      width: 32px; height: 32px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #1a1a2e; font-size: 11px;
+    }
+    .sidebar-head .brand span { font-size: 14px; font-weight: 700; }
+    .sidebar-close {
+      background: rgba(255,255,255,0.1); border: none; color: #fff;
+      width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+      font-size: 16px; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .sidebar-close:hover { background: rgba(255,255,255,0.22); }
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .sidebar-user-info .su-name { font-size: 13px; font-weight: 700; color: #fff; }
+    .sidebar-user-info .su-role {
+      font-size: 11px; color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+    .sidebar-section-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      padding: 16px 20px 6px;
+    }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 10px; }
+    .sidebar-nav a, .sidebar-nav button {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: none; background: none; color: rgba(255,255,255,0.75);
+      font-size: 13px; font-family: inherit; cursor: pointer;
+      text-decoration: none; transition: all 0.18s; text-align: right;
+      margin-bottom: 2px;
+    }
+    .sidebar-nav a:hover, .sidebar-nav button:hover {
+      background: rgba(255,255,255,0.1); color: #fff;
+    }
+    .sidebar-nav a.active, .sidebar-nav button.active {
+      background: rgba(59,130,246,0.25); color: #93c5fd;
+    }
+    .sidebar-nav .nav-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+      background: rgba(255,255,255,0.07);
+    }
+    .sidebar-nav a.active .nav-icon, .sidebar-nav button.active .nav-icon {
+      background: rgba(59,130,246,0.3);
+    }
+    .sidebar-nav .nav-label { flex: 1; }
+    .sidebar-nav .nav-arrow { font-size: 10px; opacity: 0.4; }
+    .sidebar-nav .submenu-arrow { transition: transform 0.2s; }
+    .sidebar-nav .has-submenu.expanded .submenu-arrow { transform: rotate(-90deg); }
+    .sidebar-submenu {
+      max-height: 0; overflow: hidden; transition: max-height 0.25s ease;
+      padding-right: 16px;
+    }
+    [dir="ltr"] .sidebar-submenu { padding-right: 0; padding-left: 16px; }
+    .sidebar-submenu.open { max-height: 200px; }
+    .sidebar-submenu button { font-size: 12px !important; padding: 9px 12px !important; }
+    .sidebar-submenu .nav-icon { width: 28px !important; height: 28px !important; font-size: 14px !important; }
+    .sidebar-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 8px 10px; }
+    .sidebar-footer {
+      padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: none; background: rgba(239,68,68,0.15);
+      color: #fca5a5; font-size: 13px; font-family: inherit;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .sidebar-footer button:hover { background: rgba(239,68,68,0.28); }
+    .hamburger-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 7px 10px; border-radius: 8px; cursor: pointer;
+      font-size: 17px; line-height: 1; transition: background 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hamburger-btn:hover { background: rgba(255,255,255,0.24); }
+    [data-theme="dark"] .sidebar { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); }
+
+    /* ===== CITIES LIST ===== */
+    .city-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; margin-bottom: 6px; background: var(--bg);
+      transition: border-color 0.15s;
+    }
+    .city-item:hover { border-color: var(--blue); }
+    .city-item .city-names { flex: 1; }
+    .city-item .city-ar { font-weight: 600; font-size: 13px; color: var(--navy); }
+    .city-item .city-en { font-size: 11px; color: var(--text-light); direction: ltr; }
+    .city-item .city-actions { display: flex; gap: 4px; }
+    .city-item .city-actions button {
+      font-size: 12px; border: none; border-radius: 6px; padding: 4px 10px;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .city-item .city-actions .btn-city-del { background: #fee2e2; color: #b91c1c; }
+    .city-item .city-actions .btn-city-del:hover { background: #fecaca; }
+    .city-item .city-status {
+      font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 600;
+    }
+    .city-item .city-status.active { background: #d1fae5; color: #065f46; }
+    .city-item .city-status.inactive { background: #fee2e2; color: #991b1b; }
+
+    /* ===== BRANDS LIST ===== */
+    .brand-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; margin-bottom: 6px; background: var(--bg);
+      transition: border-color 0.15s;
+    }
+    .brand-item:hover { border-color: var(--blue); }
+    .brand-item .brand-names { flex: 1; }
+    .brand-item .brand-ar { font-weight: 600; font-size: 13px; color: var(--navy); }
+    .brand-item .brand-en { font-size: 11px; color: var(--text-light); direction: ltr; }
+    .brand-item .brand-actions { display: flex; gap: 4px; }
+    .brand-item .brand-actions button {
+      font-size: 12px; border: none; border-radius: 6px; padding: 4px 10px;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .brand-item .brand-actions .btn-brand-del { background: #fee2e2; color: #b91c1c; }
+    .brand-item .brand-actions .btn-brand-del:hover { background: #fecaca; }
+    .brand-item .brand-status {
+      font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 600;
+    }
+    .brand-item .brand-status.active { background: #d1fae5; color: #065f46; }
+    .brand-item .brand-status.inactive { background: #fee2e2; color: #991b1b; }
+
+    .ubrand-check { accent-color: var(--blue); }
+    .ubrand-label { font-size: 12px; cursor: pointer; }
+
+    .assign-toggle-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+    .assign-toggle {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 8px;
+      border: 1.5px solid var(--border); cursor: pointer;
+      font-size: 13px; font-weight: 600; transition: all 0.15s;
+      background: var(--bg); user-select: none;
+    }
+    .assign-toggle:has(input:checked) {
+      border-color: var(--blue); background: rgba(59,130,246,0.08);
+    }
+    .assign-toggle input { accent-color: var(--blue); cursor: pointer; }
+
+    /* ===== ROLES MODAL ===== */
+    .role-item {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; margin-bottom: 8px; background: var(--bg);
+      transition: border-color 0.15s;
+    }
+    .role-item:hover { border-color: var(--blue); }
+    .role-item-header { display: flex; align-items: center; gap: 10px; }
+    .role-item-info { flex: 1; }
+    .role-item-name { font-weight: 700; font-size: 13px; color: var(--navy); }
+    .role-item-key { font-size: 11px; color: var(--text-light); direction: ltr; font-family: monospace; }
+    .role-item-badges { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+    .role-badge-level {
+      font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 600;
+      background: #dbeafe; color: #1e40af;
+    }
+    .role-badge-system {
+      font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 600;
+      background: #fef3c7; color: #92400e;
+    }
+    .role-perms-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .role-perm-tag {
+      font-size: 10px; padding: 2px 8px; border-radius: 6px;
+      background: #e0e7ff; color: #3730a3; font-weight: 500;
+    }
+    .role-item-actions { display: flex; gap: 4px; }
+    .role-item-actions button {
+      font-size: 12px; border: none; border-radius: 6px; padding: 4px 10px;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .btn-role-edit { background: #dbeafe; color: #1e40af; }
+    .btn-role-edit:hover { background: #bfdbfe; }
+    .btn-role-del { background: #fee2e2; color: #b91c1c; }
+    .btn-role-del:hover { background: #fecaca; }
+    .role-perms-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 6px;
+    }
+    .role-perm-check {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; padding: 4px 8px; border-radius: 6px;
+      background: var(--bg); border: 1px solid var(--border); cursor: pointer;
+    }
+    .role-perm-check:hover { border-color: var(--blue); }
+    .role-perm-check input { margin: 0; cursor: pointer; }
+
+    /* ===== USERS MODAL ===== */
+    .users-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .users-table th { text-align: right; padding: 8px 10px; background: var(--bg); color: var(--text-light); font-weight: 600; border-bottom: 1px solid var(--border); font-size: 11px; }
+    [dir="ltr"] .users-table th { text-align: left; }
+    .users-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .users-table .badge-role {
+      display: inline-block; padding: 2px 8px; border-radius: 8px;
+      font-size: 10px; font-weight: 600;
+    }
+    .users-table .badge-role.admin { background: #fef3c7; color: #92400e; }
+    .users-table .badge-role.ops_manager { background: #dbeafe; color: #1e40af; }
+    .users-table .badge-role.team_leader { background: #d1fae5; color: #065f46; }
+    .users-table .badge-role.agent { background: #f3f4f6; color: #374151; }
+    .user-action-btn {
+      padding: 3px 8px; border: none; border-radius: 5px; cursor: pointer;
+      font-size: 11px; font-family: inherit; transition: all 0.15s;
+    }
+    .user-action-btn.edit { background: #dbeafe; color: #1e40af; }
+    .user-action-btn.edit:hover { background: #bfdbfe; }
+    .user-action-btn.toggle { background: #fef3c7; color: #92400e; }
+    .user-action-btn.toggle:hover { background: #fde68a; }
+    .user-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .user-form-grid .full-width { grid-column: 1 / -1; }
+    .user-form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--text-light); margin-bottom: 4px; }
+    .user-form-group input, .user-form-group select {
+      width: 100%; padding: 8px 10px; border: 2px solid var(--border);
+      border-radius: 8px; font-size: 12px; outline: none; font-family: inherit;
+    }
+    .user-form-group input:focus, .user-form-group select:focus { border-color: var(--blue); }
+    .user-cities-grid {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      max-height: 120px; overflow-y: auto;
+      padding: 6px; border: 2px solid var(--border);
+      border-radius: 8px; background: #fafbfc;
+    }
+    .ucity-check { display: none; }
+    .ucity-label {
+      display: inline-flex; padding: 4px 10px; border-radius: 14px;
+      border: 2px solid var(--border); background: #fff;
+      font-size: 11px; cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .ucity-label:hover { border-color: var(--blue); }
+    .ucity-check:checked + .ucity-label {
+      background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: 600;
+    }
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 4px; }
+    .status-dot.active { background: var(--green); }
+    .status-dot.inactive { background: var(--red); }
+
+    /* ===== PERMISSIONS MODAL ===== */
+    .perms-matrix { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .perms-matrix th { padding: 6px 8px; background: var(--bg); font-weight: 600; text-align: center; border: 1px solid var(--border); font-size: 10px; white-space: nowrap; }
+    .perms-matrix th:first-child { text-align: right; min-width: 140px; }
+    [dir="ltr"] .perms-matrix th:first-child { text-align: left; }
+    .perms-matrix td { padding: 5px 8px; text-align: center; border: 1px solid var(--border); }
+    .perms-matrix td:first-child { text-align: right; font-weight: 500; font-size: 11px; }
+    [dir="ltr"] .perms-matrix td:first-child { text-align: left; }
+    .perms-matrix input[type="checkbox"] { cursor: pointer; width: 15px; height: 15px; }
+    .perms-matrix tr:hover { background: rgba(59,130,246,0.04); }
+
+    /* ===== NOTIF TOGGLE ===== */
+    .notif-toggle {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+      font-size: 15px; font-family: inherit; transition: background 0.2s;
+      position: relative;
+    }
+    .notif-toggle:hover { background: rgba(255,255,255,0.22); }
+    .notif-toggle.muted { opacity: 0.45; }
+
+    /* ===== TEMPLATE BTN IN REPLY BAR ===== */
+    .template-trigger-btn {
+      background: rgba(139,92,246,0.15); border: 1.5px solid rgba(139,92,246,0.35);
+      color: var(--purple); padding: 6px 10px; border-radius: 8px;
+      cursor: pointer; font-size: 14px; transition: background 0.2s;
+    }
+    .template-trigger-btn:hover { background: rgba(139,92,246,0.28); }
+
+    /* ===== MAP ===== */
+    .map-toggle-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 12px; border-radius: 8px; border: 1.5px solid var(--blue);
+      background: rgba(59,130,246,0.08); color: var(--blue);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .map-toggle-btn:hover { background: rgba(59,130,246,0.18); }
+    .map-toggle-btn.active { background: var(--blue); color: #fff; }
+    .map-wrapper {
+      display: none; height: 280px; border-top: 1px solid var(--border);
+      position: relative; flex-shrink: 0; background: var(--bg);
+    }
+    .map-wrapper.show { display: block; }
+    .map-wrapper #ticketMap { height: 100%; width: 100%; z-index: 1; }
+    .map-close {
+      position: absolute; top: 8px; right: 8px; z-index: 500;
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 10px; cursor: pointer; font-size: 12px; font-family: inherit;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    [dir="rtl"] .map-close { right: auto; left: 8px; }
+    .map-close:hover { background: var(--red); color: #fff; }
+    .map-legend {
+      position: absolute; bottom: 8px; left: 8px; z-index: 500;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 10px; line-height: 1.8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    [dir="rtl"] .map-legend { left: auto; right: 8px; }
+    .map-legend-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      margin-right: 4px; vertical-align: middle;
+    }
+    [dir="rtl"] .map-legend-dot { margin-right: 0; margin-left: 4px; }
+    .map-no-data {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; color: var(--text-light); font-size: 13px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="layout">
+  <!-- TOP NAV -->
+  <div class="topnav" id="topnav">
+    <button class="hamburger-btn" onclick="toggleSidebar()" title="Menu">☰</button>
+    <div class="logo">SQ</div>
+    <h1 data-i18n="dashboard_title">AlShrouq Support Dashboard</h1>
+    <span class="conn-status" id="connStatus" data-i18n="connecting">⏳ Connecting...</span>
+    <div class="user-info">
+      <span class="user-name" id="userName">—</span>
+      <span class="user-role" id="userRole">—</span>
+    </div>
+    <button class="notif-toggle" id="notifToggleBtn" onclick="toggleNotifications()" title="Toggle notifications">🔔</button>
+    <button class="nav-btn" onclick="loadAll()" data-i18n="refresh">↻ Refresh</button>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="tickets" onclick="switchTab('tickets')" data-i18n="tab_tickets">📋 Tickets</button>
+    <button class="tab-btn" data-tab="reports" id="tabReports" onclick="switchTab('reports')" data-i18n="tab_reports">📊 Reports</button>
+    <button class="tab-btn" data-tab="logs" id="tabLogs" onclick="switchTab('logs')" data-i18n="tab_logs">📝 Logs</button>
+  </div>
+
+  <!-- KPI BAR (hidden for basic agents) -->
+  <div class="kpi-bar" id="kpiBar">
+    <div class="kpi-card" onclick="setFilter('all')">
+      <div class="kpi-value" id="kpiTotal">—</div>
+      <div class="kpi-label" data-i18n="kpi_total">Total Tickets</div>
+    </div>
+    <div class="kpi-card orange" onclick="setFilter('open')">
+      <div class="kpi-value" id="kpiOpen">—</div>
+      <div class="kpi-label" data-i18n="kpi_open">Open / AI Active</div>
+    </div>
+    <div class="kpi-card red" onclick="setFilter('escalated')">
+      <div class="kpi-value" id="kpiEscalated">—</div>
+      <div class="kpi-label" data-i18n="kpi_escalated">Escalated</div>
+    </div>
+    <div class="kpi-card green" onclick="setFilter('closed')">
+      <div class="kpi-value" id="kpiClosed">—</div>
+      <div class="kpi-label" data-i18n="kpi_closed">Closed</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-value" id="kpiAiRate">—</div>
+      <div class="kpi-label" data-i18n="kpi_ai_rate">AI Resolution %</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value" id="kpiAvgTime">—</div>
+      <div class="kpi-label" data-i18n="kpi_avg_time">Avg Resolution</div>
+    </div>
+  </div>
+
+  <!-- MAIN - TICKETS TAB -->
+  <div class="tab-content active" id="tabContentTickets">
+  <div class="main">
+    <div class="ticket-panel">
+      <div class="ticket-panel-header">
+        <div class="tp-top-row">
+          <h3><span data-i18n="tickets_title">Tickets</span> <span id="ticketCount" style="font-weight:400;color:#999"></span></h3>
+          <button class="adv-filter-btn" onclick="toggleAdvFilters()" data-i18n="filter_btn">🔧 Filters</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="🔍 Search by order, restaurant, driver..." oninput="renderTickets()">
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="filter_all">All</button>
+          <button class="filter-btn" data-filter="open" onclick="setFilter('open')" data-i18n="filter_open">Open</button>
+          <button class="filter-btn" data-filter="ai_active" onclick="setFilter('ai_active')" data-i18n="filter_ai_active">AI Active</button>
+          <button class="filter-btn" data-filter="escalated" onclick="setFilter('escalated')">
+            <span data-i18n="filter_escalated">Escalated</span> <span class="count-badge hide" id="escBadge">0</span>
+          </button>
+          <button class="filter-btn" data-filter="closed" onclick="setFilter('closed')" data-i18n="filter_closed">Closed</button>
+          <button class="filter-btn" data-filter="driver" onclick="setFilter('driver')" data-i18n="filter_driver">🚗 Driver</button>
+          <button class="filter-btn" data-filter="restaurant" onclick="setFilter('restaurant')" data-i18n="filter_restaurant">🍽️ Restaurant</button>
+        </div>
+      </div>
+      <div class="adv-filters" id="advFilters">
+        <label data-i18n="adv_from">From:</label>
+        <input type="date" id="filterDateFrom" onchange="renderTickets()">
+        <label data-i18n="adv_to">To:</label>
+        <input type="date" id="filterDateTo" onchange="renderTickets()">
+        <label data-i18n="adv_category">Category:</label>
+        <select id="filterCategory" onchange="renderTickets()">
+          <option value="" data-i18n="adv_all_cats">All</option>
+        </select>
+        <button class="adv-filter-btn reset" onclick="resetAdvFilters()" data-i18n="adv_reset">✕ Reset</button>
+      </div>
+      <div class="ticket-list" id="ticketList">
+        <div class="ticket-empty">Loading tickets...</div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-empty" id="detailEmpty">
+        <div class="icon">📋</div>
+        <p data-i18n="select_ticket">Select a ticket to view details</p>
+      </div>
+
+      <div class="detail-header" id="detailHeader">
+        <div class="dh-row1">
+          <div class="left">
+            <button class="mobile-back" onclick="closeMobileDetail()">←</button>
+            <span class="detail-title" id="detailTitle">—</span>
+            <span class="badge" id="detailBadge">—</span>
+          </div>
+          <div class="detail-actions" id="detailActions"></div>
+        </div>
+        <div class="ticket-info-grid" id="ticketInfoGrid"></div>
+      </div>
+
+      <!-- MAP PANEL -->
+      <div class="map-wrapper" id="mapWrapper">
+        <button class="map-close" onclick="closeMap()">✕ إغلاق</button>
+        <div id="ticketMap"></div>
+        <div class="map-legend" id="mapLegend">
+          <div><span class="map-legend-dot" style="background:#3b82f6"></span> الفرع</div>
+          <div><span class="map-legend-dot" style="background:#10b981"></span> العميل</div>
+          <div><span class="map-legend-dot" style="background:#ef4444"></span> المندوب</div>
+        </div>
+      </div>
+
+      <div class="chat-area" id="chatArea"></div>
+
+      <div class="quick-replies" id="quickReplies">
+        <button class="qr-btn" onclick="useQuickReply('مرحبا، أنا من فريق دعم الشروق. ازاي أقدر أساعدك؟')" data-i18n="qr_hello">👋 مرحبا</button>
+        <button class="qr-btn" onclick="useQuickReply('تم حل المشكلة. هل تحتاج أي مساعدة أخرى؟')" data-i18n="qr_solved">✅ تم الحل</button>
+        <button class="qr-btn" onclick="useQuickReply('جاري التحقق من الموضوع وهرد عليك في أقرب وقت.')" data-i18n="qr_checking">⏳ جاري التحقق</button>
+        <button class="qr-btn" onclick="useQuickReply('تم تصعيد المشكلة للفريق المختص. هيتواصلوا معاك.')" data-i18n="qr_escalated">⬆️ تم التصعيد</button>
+        <button class="qr-btn" onclick="useQuickReply('ممكن تبعتلي رقم الأوردر عشان أقدر أتابع؟')" data-i18n="qr_order_num">📦 رقم الأوردر</button>
+        <button class="qr-btn" onclick="useQuickReply('شكراً لتواصلك معانا. لو عندك أي مشكلة تانية كلمنا.')" data-i18n="qr_thanks">🙏 شكراً</button>
+      </div>
+
+      <div class="reply-bar" id="replyBar">
+        <button class="toggle-qr" onclick="toggleQuickReplies()" title="Quick replies">⚡</button>
+        <button class="template-trigger-btn" onclick="openTemplatesModal()" title="Reply templates">📝</button>
+        <input type="text" id="agentInput" data-i18n-placeholder="reply_placeholder" placeholder="Type agent reply..." onkeydown="if(event.key==='Enter')sendAgentReply()">
+        <button class="reply-send" onclick="sendAgentReply()" data-i18n="btn_send">Send</button>
+      </div>
+    </div>
+  </div>
+  </div><!-- end tickets tab -->
+
+  <!-- REPORTS TAB -->
+  <div class="tab-content" id="tabContentReports">
+    <div class="reports-container" id="reportsContainer">
+      <!-- EXPORT ROW -->
+      <div class="report-section">
+        <h3 data-i18n="report_export">📥 Export Data</h3>
+        <div class="export-row">
+          <label data-i18n="adv_from">From:</label>
+          <input type="date" id="exportDateFrom">
+          <label data-i18n="adv_to">To:</label>
+          <input type="date" id="exportDateTo">
+          <select id="exportStatus" style="padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;background:var(--bg);color:var(--text)">
+            <option value="">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="escalated">Escalated</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select id="exportType" style="padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;background:var(--bg);color:var(--text)">
+            <option value="">All Types</option>
+            <option value="driver">Driver</option>
+            <option value="restaurant">Restaurant</option>
+          </select>
+          <button class="export-btn" onclick="exportCSV()">📥 تصدير CSV</button>
+        </div>
+      </div>
+      <!-- ADVANCED STATS -->
+      <div class="report-section" id="advStatsSection">
+        <h3 data-i18n="report_advanced">📈 Advanced Analytics</h3>
+        <div class="export-row" style="margin-bottom:14px">
+          <label data-i18n="adv_from">From:</label>
+          <input type="date" id="advStatsFrom">
+          <label data-i18n="adv_to">To:</label>
+          <input type="date" id="advStatsTo">
+          <button class="export-btn" style="background:var(--blue)" onclick="loadAdvancedStats()">📊 Load Stats</button>
+        </div>
+        <div class="adv-stats-grid" id="advStatsGrid"></div>
+        <div id="advAgentTableWrap"></div>
+        <div id="advHourChart" style="margin-top:12px"></div>
+      </div>
+      <div class="report-section">
+        <h3 data-i18n="report_overview">📊 Ticket Overview</h3>
+        <div class="stat-grid" id="reportStats"></div>
+      </div>
+      <div class="report-section">
+        <h3 data-i18n="report_status_dist">📈 Status Distribution</h3>
+        <div class="chart-grid">
+          <div class="chart-box">
+            <h4 data-i18n="report_by_status">By Status</h4>
+            <div class="bar-chart" id="chartStatus"></div>
+          </div>
+          <div class="chart-box">
+            <h4 data-i18n="report_by_type">By Type</h4>
+            <div class="donut-container" id="chartType"></div>
+          </div>
+        </div>
+      </div>
+      <div class="report-section">
+        <h3 data-i18n="report_top_cats">📋 Top Categories</h3>
+        <div class="bar-chart" id="chartCategories"></div>
+      </div>
+      <div class="report-section">
+        <h3 data-i18n="report_daily">📅 Daily Ticket Volume (Last 7 Days)</h3>
+        <div class="bar-chart" id="chartDaily"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGS TAB -->
+  <div class="tab-content" id="tabContentLogs">
+    <div class="logs-container">
+      <div class="logs-toolbar">
+        <select id="logLevelFilter" onchange="loadLogs()">
+          <option value="" data-i18n="log_all_levels">All Levels</option>
+          <option value="info" data-i18n="log_info">ℹ️ Info</option>
+          <option value="warn" data-i18n="log_warn">⚠️ Warning</option>
+          <option value="error" data-i18n="log_error">❌ Error</option>
+        </select>
+        <select id="logActionFilter" onchange="loadLogs()">
+          <option value="" data-i18n="log_all_actions">All Actions</option>
+          <option value="login_success" data-i18n="log_login_success">Login Success</option>
+          <option value="login_failed" data-i18n="log_login_failed">Login Failed</option>
+          <option value="ticket_created" data-i18n="log_ticket_created">Ticket Created</option>
+          <option value="ticket_status_changed" data-i18n="log_status_changed">Status Changed</option>
+          <option value="user_created" data-i18n="log_user_created">User Created</option>
+          <option value="user_updated" data-i18n="log_user_updated">User Updated</option>
+          <option value="user_deleted" data-i18n="log_user_deleted">User Deleted</option>
+          <option value="api_request" data-i18n="log_api_request">API Request</option>
+        </select>
+        <input type="number" id="logLimit" value="100" min="10" max="500" style="width:80px" onchange="loadLogs()">
+        <button class="adv-filter-btn" onclick="loadLogs()" data-i18n="log_refresh">🔄 Refresh</button>
+        <span style="font-size:11px;color:#999" id="logCount"></span>
+      </div>
+      <div class="logs-list" id="logsList">
+        <div style="text-align:center;padding:40px;color:#999" data-i18n="log_select_hint">Select filters and click refresh</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="mainSidebar">
+  <div class="sidebar-head">
+    <div class="brand">
+      <div class="logo-sm">SQ</div>
+      <span>AlShrouq Support</span>
+    </div>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar">👤</div>
+    <div class="sidebar-user-info">
+      <div class="su-name" id="sidebarUserName">—</div>
+      <div class="su-role" id="sidebarUserRole">—</div>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="sidebar-section-title">القائمة الرئيسية</div>
+    <button onclick="sidebarNav('tickets')" id="snav-tickets" class="active">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">التيكيتس</span>
+      <span class="nav-arrow">›</span>
+    </button>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-title">الإدارة</div>
+    <button onclick="sidebarNav('reports')" id="snav-reports">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">التقارير</span>
+      <span class="nav-arrow">›</span>
+    </button>
+    <button onclick="toggleUserMgmtSubmenu()" id="snav-usermgmt" class="has-submenu">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">إدارة المستخدمين</span>
+      <span class="nav-arrow submenu-arrow" id="usermgmtArrow">‹</span>
+    </button>
+    <div class="sidebar-submenu" id="usermgmtSubmenu">
+      <button onclick="openUsersManager()" id="snav-users">
+        <span class="nav-icon">🧑‍💼</span>
+        <span class="nav-label">المستخدمين</span>
+        <span class="nav-arrow">›</span>
+      </button>
+      <button onclick="openRolesManager()" id="snav-roles">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-label">الأدوار</span>
+        <span class="nav-arrow">›</span>
+      </button>
+      <button onclick="openPermsManager()" id="snav-perms">
+        <span class="nav-icon">🔑</span>
+        <span class="nav-label">الصلاحيات</span>
+        <span class="nav-arrow">›</span>
+      </button>
+    </div>
+    <button onclick="sidebarNav('logs')" id="snav-logs">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">السجلات</span>
+      <span class="nav-arrow">›</span>
+    </button>
+    <button onclick="openCitiesManager()" id="snav-cities">
+      <span class="nav-icon">🏙️</span>
+      <span class="nav-label">إدارة المدن</span>
+      <span class="nav-arrow">›</span>
+    </button>
+    <button onclick="openBrandsManager()" id="snav-brands">
+      <span class="nav-icon">🏷️</span>
+      <span class="nav-label">إدارة البراندات</span>
+      <span class="nav-arrow">›</span>
+    </button>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-title">الإعدادات</div>
+    <button onclick="toggleDarkMode(); closeSidebar()">
+      <span class="nav-icon" id="sidebarDarkIcon">🌙</span>
+      <span class="nav-label">الوضع الليلي</span>
+    </button>
+    <button onclick="i18n.toggleLang(); closeSidebar()">
+      <span class="nav-icon">🌐</span>
+      <span class="nav-label">تغيير اللغة</span>
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <button onclick="logout()">
+      <span>🚪</span>
+      <span>تسجيل الخروج</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== CITIES MANAGEMENT MODAL ===== -->
+<div class="modal-overlay" id="citiesModal">
+  <div class="modal-box" style="width:600px">
+    <button class="modal-close" onclick="closeCitiesModal()">×</button>
+    <h3>🏙️ إدارة المدن</h3>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input class="modal-input" id="cityNameAr" placeholder="اسم المدينة بالعربي (مثال: الرياض)" style="margin:0;flex:1">
+      <input class="modal-input" id="cityNameEn" placeholder="City name in English (e.g. Riyadh)" style="margin:0;flex:1;direction:ltr;text-align:left">
+      <button class="modal-btn primary" id="addCityBtn" onclick="addCity()" style="white-space:nowrap">+ إضافة</button>
+    </div>
+    <div class="msg" id="cityMsg"></div>
+    <div id="citiesList" style="max-height:400px;overflow-y:auto">
+      <div style="text-align:center;color:#999;padding:20px">جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BRANDS MANAGEMENT MODAL ===== -->
+<div class="modal-overlay" id="brandsModal">
+  <div class="modal-box" style="width:600px">
+    <button class="modal-close" onclick="closeBrandsModal()">×</button>
+    <h3>🏷️ إدارة البراندات</h3>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input class="modal-input" id="brandNameAr" placeholder="اسم البراند بالعربي" style="margin:0;flex:1">
+      <input class="modal-input" id="brandNameEn" placeholder="Brand name in English" style="margin:0;flex:1;direction:ltr;text-align:left">
+      <button class="modal-btn primary" onclick="addBrand()" style="white-space:nowrap">+ إضافة</button>
+    </div>
+    <div class="msg" id="brandMsg"></div>
+    <div id="brandsList" style="max-height:400px;overflow-y:auto">
+      <div style="text-align:center;color:#999;padding:20px">جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ROLES MANAGEMENT MODAL ===== -->
+<div class="modal-overlay" id="rolesModal">
+  <div class="modal-box" style="width:560px;max-height:85vh;display:flex;flex-direction:column">
+    <button class="modal-close" onclick="closeRolesModal()">×</button>
+    <h3>🛡️ الأدوار</h3>
+    <div class="msg" id="roleMsg"></div>
+
+    <!-- Add Role Form -->
+    <div id="roleFormWrap" style="display:none;margin-bottom:16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg)">
+      <h4 style="margin-bottom:8px;font-size:13px" id="roleFormTitle">إضافة دور جديد</h4>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <input class="modal-input" id="roleKey" placeholder="المفتاح (مثال: supervisor)" style="margin:0;flex:1;direction:ltr;text-align:left;min-width:120px">
+        <input class="modal-input" id="roleLabelAr" placeholder="الاسم بالعربي" style="margin:0;flex:1;min-width:120px">
+        <input class="modal-input" id="roleLabelEn" placeholder="Label in English" style="margin:0;flex:1;direction:ltr;text-align:left;min-width:120px">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+        <label style="font-size:12px;white-space:nowrap">المستوى:</label>
+        <select class="modal-input" id="roleLevel" style="margin:0;width:80px">
+          <option value="1">1 - وكيل</option>
+          <option value="2">2 - قائد فريق</option>
+          <option value="3">3 - مساعد مدير</option>
+          <option value="4">4 - مدير</option>
+          <option value="5">5 - أدمن</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="modal-btn primary" onclick="saveRole()">💾 حفظ</button>
+        <button class="modal-btn secondary" onclick="cancelRoleForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <!-- Roles List -->
+    <div id="rolesList" style="flex:1;overflow-y:auto">
+      <div style="text-align:center;color:#999;padding:20px">جاري التحميل...</div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="modal-btn primary" onclick="showRoleForm()">+ إضافة دور جديد</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PERMISSIONS MANAGEMENT MODAL ===== -->
+<div class="modal-overlay" id="permsModal">
+  <div class="modal-box" style="width:90vw;max-width:900px;max-height:90vh;display:flex;flex-direction:column">
+    <button class="modal-close" onclick="closePermsModal()">×</button>
+    <h3>🔑 الصلاحيات</h3>
+    <p style="font-size:12px;color:var(--text-light);margin-bottom:12px">فعّل أو عطّل الصلاحيات لكل دور. التغييرات تُحفظ تلقائياً.</p>
+    <div class="msg" id="permMsg"></div>
+    <div id="permsMatrixWrap" style="flex:1;overflow:auto">
+      <div style="text-align:center;color:#999;padding:20px">جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== USERS MANAGEMENT MODAL ===== -->
+<div class="modal-overlay" id="usersModal">
+  <div class="modal-box" style="width:90vw;max-width:850px;max-height:90vh;display:flex;flex-direction:column">
+    <button class="modal-close" onclick="closeUsersModal()">×</button>
+    <h3>🧑‍💼 المستخدمين</h3>
+    <div class="msg" id="userMgrMsg"></div>
+
+    <!-- Add/Edit User Form -->
+    <div id="userFormWrap" style="display:none;margin-bottom:16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg)">
+      <h4 style="margin-bottom:10px;font-size:13px" id="userFormTitle">إضافة مستخدم جديد</h4>
+      <input type="hidden" id="editUserId2">
+      <div class="user-form-grid">
+        <div class="user-form-group">
+          <label>اسم المستخدم (Username)</label>
+          <input type="text" id="formUsername2" minlength="3" style="direction:ltr;text-align:left">
+        </div>
+        <div class="user-form-group">
+          <label>الاسم بالكامل</label>
+          <input type="text" id="formFullName2">
+        </div>
+        <div class="user-form-group">
+          <label id="pwLabel2">كلمة المرور</label>
+          <input type="password" id="formPassword2" minlength="6" style="direction:ltr;text-align:left">
+        </div>
+        <div class="user-form-group">
+          <label>الدور</label>
+          <select id="formRole2"></select>
+        </div>
+        <div class="user-form-group full-width">
+          <label>📦 نوع التعيين</label>
+          <div class="assign-toggle-bar">
+            <label class="assign-toggle"><input type="checkbox" id="toggleCitiesAssign" onchange="toggleAssignSection()"> 🏙️ مدن</label>
+            <label class="assign-toggle"><input type="checkbox" id="toggleBrandsAssign" onchange="toggleAssignSection()"> 🏷️ براندات</label>
+          </div>
+        </div>
+        <div class="user-form-group full-width" id="citiesAssignWrap" style="display:none">
+          <label>🏙️ المدن المسؤول عنها</label>
+          <div class="user-cities-grid" id="userCitiesCheckboxes"></div>
+        </div>
+        <div class="user-form-group full-width" id="brandsAssignWrap" style="display:none">
+          <label>🏷️ البراندات المسؤول عنها</label>
+          <div class="user-cities-grid" id="userBrandsCheckboxes"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="modal-btn primary" onclick="saveUser2()">💾 حفظ</button>
+        <button class="modal-btn secondary" onclick="cancelUserForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <!-- Users List -->
+    <div id="usersList" style="flex:1;overflow:auto">
+      <div style="text-align:center;color:#999;padding:20px">جاري التحميل...</div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="modal-btn primary" onclick="showUserForm()">+ إضافة مستخدم</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEMPLATES MODAL ===== -->
+<div class="modal-overlay" id="templatesModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeTemplatesModal()">×</button>
+    <h3>📝 Reply Templates</h3>
+    <input class="modal-input" id="templateSearch" placeholder="🔍 Search templates..." oninput="renderTemplateList()">
+    <div class="template-list" id="templateList"></div>
+    <div id="templateFormWrap" style="display:none">
+      <hr style="margin:12px 0;border-color:var(--border)">
+      <h4 id="templateFormTitle" style="margin-bottom:10px;font-size:14px">Add Template</h4>
+      <input class="modal-input" id="tplTitle" placeholder="Title (e.g. Welcome Message)">
+      <textarea class="modal-input" id="tplContent" rows="3" placeholder="Template content..." style="resize:vertical"></textarea>
+      <input class="modal-input" id="tplCategory" placeholder="Category (e.g. greeting, payment)">
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="modal-btn primary" onclick="saveTemplate()">💾 Save</button>
+        <button class="modal-btn secondary" onclick="cancelTemplateForm()">Cancel</button>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="modal-btn primary" onclick="showTemplateForm()">+ Add Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ORDER LOOKUP MODAL ===== -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-box" style="width:480px">
+    <button class="modal-close" onclick="closeOrderModal()">×</button>
+    <h3>📦 Order Lookup</h3>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input class="modal-input" id="orderLookupInput" placeholder="Enter order ID..." style="margin-bottom:0;flex:1" onkeydown="if(event.key==='Enter')lookupOrder()">
+      <button class="modal-btn primary" onclick="lookupOrder()">🔍 Search</button>
+    </div>
+    <div id="orderLookupResult"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/i18n.js"></script>
+<script>
+  // ===== AUTH CHECK =====
+  const token = localStorage.getItem('sq_token');
+  const savedUser = JSON.parse(localStorage.getItem('sq_user') || 'null');
+  if (!token || !savedUser) {
+    window.location.href = '/login.html';
+  }
+
+  const API = window.location.origin;
+  const socket = io(API);
+  let allTickets = [];
+  let currentFilter = 'all';
+  let selectedTicketId = null;
+  let currentUser = savedUser || {};
+  let userPermissions = currentUser.permissions || [];
+
+  // Display user info
+  document.getElementById('userName').textContent = currentUser.full_name || currentUser.username;
+  document.getElementById('userRole').textContent = currentUser.role_label_ar || currentUser.role;
+
+  // Helper: check if user has permission
+  function hasPermission(perm) {
+    return userPermissions.includes(perm);
+  }
+
+  function logout() {
+    localStorage.removeItem('sq_token');
+    localStorage.removeItem('sq_user');
+    window.location.href = '/login.html';
+  }
+
+  // Verify token is still valid
+  fetch(`${API}/api/auth/me`, {
+    headers: { 'Authorization': 'Bearer ' + token }
+  }).then(r => r.json()).then(data => {
+    if (!data.success) return logout();
+    currentUser = data.user;
+    userPermissions = data.user.permissions || [];
+    document.getElementById('userName').textContent = data.user.full_name || data.user.username;
+    document.getElementById('userRole').textContent = data.user.role_label_ar || data.user.role;
+  }).catch(() => {});
+
+  // Hide KPI bar for basic agents (no view_stats permission)
+  if (!hasPermission('view_stats')) {
+    document.getElementById('kpiBar').style.display = 'none';
+  }
+
+  // ===== HELPERS =====
+  function esc(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  function statusLabel(s) {
+    return i18n.statusLabel(s);
+  }
+
+  function timeAgo(dateStr) {
+    return i18n.timeAgo(dateStr);
+  }
+
+  function formatDuration(ms) {
+    if (!ms || ms <= 0) return '—';
+    const mins = Math.floor(ms / 60000);
+    if (mins < 60) return mins + 'm';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ' + (mins % 60) + 'm';
+    return Math.floor(hrs / 24) + 'd ' + (hrs % 24) + 'h';
+  }
+
+  // ===== NOTIFICATION SOUND =====
+  function playNotificationSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 680;
+      osc.type = 'sine';
+      gain.gain.value = 0.3;
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) { /* silent fail */ }
+  }
+
+  function flashTopNav() {
+    const nav = document.getElementById('topnav');
+    nav.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+    setTimeout(() => { nav.style.background = ''; }, 2000);
+  }
+
+  // ===== SOCKET.IO =====
+  socket.emit('join_dashboard');
+
+  socket.on('connect', () => {
+    socket.emit('join_dashboard');
+    const cs = document.getElementById('connStatus');
+    cs.textContent = i18n.t('connected');
+    cs.style.color = '#22c55e';
+  });
+
+  socket.on('disconnect', () => {
+    const cs = document.getElementById('connStatus');
+    cs.textContent = i18n.t('disconnected');
+    cs.style.color = '#ef4444';
+  });
+
+  socket.on('dashboard_new_ticket', (ticket) => {
+    allTickets.unshift(ticket);
+    renderTickets();
+    loadStats();
+    playNotificationSound();
+    showPushNotification('New Ticket', `📦 ${ticket.order_id || ''} — ${ticket.category || ticket.ticket_type}`);
+    flashTopNav();
+  });
+
+  socket.on('dashboard_ticket_updated', (data) => {
+    const t = allTickets.find(x => x.ticket_id === data.ticket_id);
+    if (t) {
+      t.status = data.status;
+      t.updated_at = new Date().toISOString();
+      if (data.status === 'escalated') t.was_escalated = true;
+      if (data.status === 'closed') t.resolved_at = new Date().toISOString();
+    }
+    renderTickets();
+    loadStats();
+    if (data.status === 'escalated') {
+      playNotificationSound();
+      showPushNotification('Ticket Escalated', `Ticket ${data.ticket_id} escalated`);
+      flashTopNav();
+    }
+    if (selectedTicketId === data.ticket_id) selectTicket(data.ticket_id);
+  });
+
+  socket.on('dashboard_new_message', (data) => {
+    if (selectedTicketId === data.ticket_id && data.role !== 'agent') {
+      appendChatMsg(data.role, data.content, data.timestamp);
+    }
+    if (data.role === 'user') {
+      playNotificationSound();
+    }
+  });
+
+  // ── Real-time Webhook Events ──
+
+  // Order status changed (for orders with open tickets)
+  socket.on('order_status_updated', (data) => {
+    console.log('🔄 Webhook: order status', data.order_id, '→', data.status_text);
+    // Refresh the ticket if it's currently selected and matches this order
+    const ticket = allTickets.find(t => t.order_id == data.order_id);
+    if (ticket && selectedTicketId === ticket.ticket_id) {
+      selectTicket(ticket.ticket_id);
+    }
+    // Flash if delivered or cancelled
+    if (data.status_id === 9 || data.status_id === 10) {
+      playNotificationSound();
+      const label = data.status_id === 9 ? 'تم التوصيل ✅' : 'ملغي ❌';
+      showPushNotification('تحديث طلب', `طلب #${data.order_id} — ${label}`);
+    }
+  });
+
+  // Live driver GPS update (only for orders with open tickets)
+  socket.on('driver_location_updated', (data) => {
+    // Update map if this order is currently visible
+    const ticket = allTickets.find(t => t.order_id == data.order_id);
+    if (ticket && selectedTicketId === ticket.ticket_id) {
+      const wrapper = document.getElementById('mapWrapper');
+      if (wrapper && wrapper.classList.contains('show')) {
+        updateDriverMarker(data.lat, data.lng);
+      }
+    }
+  });
+
+  // ===== APPEND SINGLE CHAT MSG =====
+  function appendChatMsg(role, content, timestamp) {
+    const area = document.getElementById('chatArea');
+    const cls = role === 'user' ? 'user' : (role === 'agent' ? 'agent' : 'assistant');
+    const label = i18n.roleLabel(role);
+    const time = timestamp ? new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+    const div = document.createElement('div');
+    div.className = `chat-msg ${cls}`;
+    div.innerHTML = `${esc(content)}<span class="msg-meta">${label} ${time ? '• ' + time : ''}</span>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  // ===== INIT =====
+  loadAll();
+  setInterval(loadAll, 30000);
+
+  async function loadAll() {
+    await Promise.all([loadStats(), loadTickets()]);
+  }
+
+  // ===== STATS =====
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API}/api/tickets/stats/summary`);
+      const data = await res.json();
+      if (data.success) {
+        const s = data.stats;
+        document.getElementById('kpiTotal').textContent = s.total;
+        document.getElementById('kpiOpen').textContent = s.open;
+        document.getElementById('kpiEscalated').textContent = s.escalated;
+        document.getElementById('kpiClosed').textContent = s.closed;
+        document.getElementById('kpiAiRate').textContent = s.ai_resolution_rate + '%';
+
+        // Avg resolution time
+        const closedTickets = allTickets.filter(t => t.status === 'closed' && t.resolved_at && t.created_at);
+        if (closedTickets.length > 0) {
+          const totalMs = closedTickets.reduce((sum, t) => sum + (new Date(t.resolved_at) - new Date(t.created_at)), 0);
+          document.getElementById('kpiAvgTime').textContent = formatDuration(totalMs / closedTickets.length);
+        } else {
+          document.getElementById('kpiAvgTime').textContent = '—';
+        }
+
+        // Escalated badge
+        const escCount = allTickets.filter(t => t.status === 'escalated').length;
+        const escBadge = document.getElementById('escBadge');
+        escBadge.textContent = escCount;
+        escBadge.classList.toggle('hide', escCount === 0);
+      }
+    } catch (e) {
+      console.error('Stats error:', e);
+    }
+  }
+
+  // ===== TICKETS =====
+  async function loadTickets() {
+    try {
+      const res = await fetch(`${API}/api/tickets`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) {
+        allTickets = data.tickets.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderTickets();
+      }
+    } catch (e) {
+      document.getElementById('ticketList').innerHTML =
+        `<div class="ticket-empty" style="color:#ef4444">${i18n.t('server_not_running')}</div>`;
+    }
+  }
+
+  function renderTickets() {
+    // This empty function is overridden below with the enhanced version
+  }
+
+  // ===== FILTERS =====
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`.filter-btn[data-filter="${filter}"]`);
+    if (btn) btn.classList.add('active');
+    renderTickets();
+  }
+
+  // ===== SELECT TICKET =====
+  async function selectTicket(ticketId) {
+    selectedTicketId = ticketId;
+    socket.emit('join_ticket', ticketId);
+    renderTickets();
+
+    const ticket = allTickets.find(t => t.ticket_id === ticketId);
+    if (!ticket) return;
+
+    // Show detail panels
+    document.getElementById('detailEmpty').style.display = 'none';
+    document.getElementById('detailHeader').classList.add('show');
+    document.getElementById('chatArea').classList.add('show');
+
+    // Header
+    document.getElementById('detailTitle').textContent = `📦 ${ticket.order_id || '—'}`;
+    const badge = document.getElementById('detailBadge');
+    badge.textContent = statusLabel(ticket.status);
+    badge.className = `badge ${ticket.status}`;
+
+    // Info grid
+    const grid = document.getElementById('ticketInfoGrid');
+    const chips = [
+      { label: i18n.t('label_type'), value: i18n.typeLabel(ticket.ticket_type) },
+      { label: i18n.t('label_category'), value: ticket.category || '—' },
+      { label: i18n.t('label_branch'), value: ticket.branch_name || '—' },
+      { label: i18n.t('label_brand'), value: ticket.brand_name || '—' },
+    ];
+    if (ticket.driver_id) chips.push({ label: i18n.t('label_driver'), value: ticket.driver_id });
+    if (ticket.restaurant_name) chips.push({ label: i18n.t('label_restaurant'), value: ticket.restaurant_name });
+    chips.push({ label: i18n.t('label_created'), value: new Date(ticket.created_at).toLocaleString() });
+    if (ticket.resolved_at) chips.push({ label: i18n.t('label_resolved'), value: new Date(ticket.resolved_at).toLocaleString() });
+
+    // SLA chip
+    let slaHtml = '';
+    if (ticket.sla_deadline) {
+      const sla = getSLAStatus(ticket.sla_deadline, ticket.status);
+      slaHtml = `<span class="sla-info-chip ${sla.cls}">⏱️ SLA: ${sla.label}</span>`;
+    }
+
+    grid.innerHTML = chips.map(c => `<span class="info-chip"><strong>${esc(c.label)}:</strong> ${esc(c.value)}</span>`).join('') + slaHtml;
+
+    // Order lookup button
+    if (ticket.order_id) {
+      grid.innerHTML += `<button class="modal-btn secondary" style="font-size:11px;padding:3px 10px;margin-top:2px" onclick="openOrderModal('${esc(ticket.order_id)}')">🔍 بحث عن الأوردر</button>`;
+    }
+
+    // Map button
+    grid.innerHTML += `<button class="map-toggle-btn" id="mapToggleBtn" onclick="toggleTicketMap()">📍 الخريطة</button>`;
+
+    // Hide map when switching tickets
+    closeMap();
+
+    // Action buttons (role-based)
+    const actions = document.getElementById('detailActions');
+    const isActive = ticket.status !== 'closed';
+    let btns = '';
+    if (isActive && ticket.status !== 'escalated' && hasPermission('escalate')) {
+      btns += `<button class="action-btn escalate-ticket" onclick="escalateTicket()">${i18n.t('btn_escalate')}</button>`;
+    }
+    if (isActive && hasPermission('close_ticket')) {
+      btns += `<button class="action-btn close-ticket" onclick="closeTicket()">${i18n.t('btn_close')}</button>`;
+    }
+    if (ticket.status === 'closed' && hasPermission('reopen')) {
+      btns += `<button class="action-btn reopen-ticket" onclick="reopenTicket()">${i18n.t('btn_reopen')}</button>`;
+    }
+    actions.innerHTML = btns;
+
+    // Show/hide reply bar based on permission
+    const canReply = isActive && hasPermission('reply');
+    document.getElementById('replyBar').classList.toggle('show', canReply);
+    document.getElementById('quickReplies').classList.remove('show');
+
+    // Load conversation
+    try {
+      const res = await fetch(`${API}/api/ai/chat/${ticketId}`);
+      const data = await res.json();
+      renderChat(data.messages || []);
+    } catch (e) {
+      renderChat([]);
+    }
+
+    // Mobile: show detail
+    document.getElementById('detailPanel').classList.add('mobile-show');
+  }
+
+  // ===== RENDER CHAT =====
+  function renderChat(messages) {
+    const area = document.getElementById('chatArea');
+    if (messages.length === 0) {
+      area.innerHTML = `<div style="text-align:center;color:#999;padding:30px">${i18n.t('no_messages')}</div>`;
+      return;
+    }
+
+    let html = '';
+    let lastDate = '';
+    messages.forEach(m => {
+      // Date divider
+      const msgDate = m.timestamp ? new Date(m.timestamp).toLocaleDateString() : '';
+      if (msgDate && msgDate !== lastDate) {
+        html += `<div class="chat-date-divider">${msgDate}</div>`;
+        lastDate = msgDate;
+      }
+      const cls = m.role === 'user' ? 'user' : (m.role === 'agent' ? 'agent' : 'assistant');
+      const label = i18n.roleLabel(m.role);
+      const time = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+      html += `<div class="chat-msg ${cls}">${esc(m.content)}<span class="msg-meta">${label} ${time ? '• ' + time : ''}</span></div>`;
+    });
+
+    area.innerHTML = html;
+    area.scrollTop = area.scrollHeight;
+  }
+
+  // ===== AGENT REPLY =====
+  function sendAgentReply() {
+    const input = document.getElementById('agentInput');
+    const text = input.value.trim();
+    if (!text || !selectedTicketId) return;
+
+    input.value = '';
+    appendChatMsg('agent', text, new Date().toISOString());
+
+    socket.emit('agent_reply', {
+      ticket_id: selectedTicketId,
+      message: text
+    });
+  }
+
+  // ===== QUICK REPLIES =====
+  function toggleQuickReplies() {
+    document.getElementById('quickReplies').classList.toggle('show');
+  }
+
+  function useQuickReply(text) {
+    document.getElementById('agentInput').value = text;
+    document.getElementById('quickReplies').classList.remove('show');
+    document.getElementById('agentInput').focus();
+  }
+
+  // ===== CLOSE TICKET =====
+  async function closeTicket() {
+    if (!selectedTicketId) return;
+    try {
+      socket.emit('close_ticket', { ticket_id: selectedTicketId });
+      await fetch(`${API}/api/tickets/${selectedTicketId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'closed' })
+      });
+      await loadAll();
+      selectTicket(selectedTicketId);
+    } catch (e) {
+      console.error('Close error:', e);
+    }
+  }
+
+  // ===== ESCALATE TICKET =====
+  async function escalateTicket() {
+    if (!selectedTicketId) return;
+    try {
+      await fetch(`${API}/api/tickets/${selectedTicketId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'escalated' })
+      });
+      await loadAll();
+      selectTicket(selectedTicketId);
+    } catch (e) {
+      console.error('Escalate error:', e);
+    }
+  }
+
+  // ===== REOPEN TICKET =====
+  async function reopenTicket() {
+    if (!selectedTicketId) return;
+    try {
+      await fetch(`${API}/api/tickets/${selectedTicketId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'open' })
+      });
+      await loadAll();
+      selectTicket(selectedTicketId);
+    } catch (e) {
+      console.error('Reopen error:', e);
+    }
+  }
+
+  // ===== MOBILE BACK =====
+  function closeMobileDetail() {
+    document.getElementById('detailPanel').classList.remove('mobile-show');
+  }
+
+  // ===== TABS =====
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tabContent' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+
+    // Show/hide KPI bar only on tickets tab
+    document.getElementById('kpiBar').style.display = (tab === 'tickets' && hasPermission('view_stats')) ? '' : 'none';
+
+    if (tab === 'reports') loadReports();
+    if (tab === 'logs') loadLogs();
+  }
+
+  // Hide Reports & Logs tabs for users without view_reports/view_stats
+  if (!hasPermission('view_reports') && !hasPermission('view_stats')) {
+    const tabReports = document.getElementById('tabReports');
+    if (tabReports) tabReports.style.display = 'none';
+  }
+  if (!hasPermission('view_reports')) {
+    const tabLogs = document.getElementById('tabLogs');
+    if (tabLogs) tabLogs.style.display = 'none';
+  }
+
+  // ===== ADVANCED FILTERS =====
+  function toggleAdvFilters() {
+    document.getElementById('advFilters').classList.toggle('show');
+  }
+
+  function resetAdvFilters() {
+    document.getElementById('filterDateFrom').value = '';
+    document.getElementById('filterDateTo').value = '';
+    document.getElementById('filterCategory').value = '';
+    renderTickets();
+  }
+
+  // Populate category dropdown from tickets
+  function populateCategoryFilter() {
+    const cats = new Set();
+    allTickets.forEach(t => { if (t.category) cats.add(t.category); });
+    const select = document.getElementById('filterCategory');
+    const current = select.value;
+    select.innerHTML = '<option value="">All</option>';
+    [...cats].sort().forEach(c => {
+      select.innerHTML += `<option value="${esc(c)}" ${c === current ? 'selected' : ''}>${esc(c)}</option>`;
+    });
+  }
+
+  // ===== ENHANCED RENDER TICKETS (with adv filters) =====
+  const _origRenderTickets = renderTickets;
+  renderTickets = function() {
+    const list = document.getElementById('ticketList');
+    let filtered = allTickets;
+    const search = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+    // Filter by status/type
+    if (currentFilter === 'driver' || currentFilter === 'restaurant') {
+      filtered = filtered.filter(t => t.ticket_type === currentFilter);
+    } else if (currentFilter !== 'all') {
+      filtered = filtered.filter(t => t.status === currentFilter);
+    }
+
+    // Search filter
+    if (search) {
+      filtered = filtered.filter(t =>
+        (t.order_id || '').toLowerCase().includes(search) ||
+        (t.restaurant_name || '').toLowerCase().includes(search) ||
+        (t.branch_name || '').toLowerCase().includes(search) ||
+        (t.brand_name || '').toLowerCase().includes(search) ||
+        (t.driver_id || '').toLowerCase().includes(search) ||
+        (t.category || '').toLowerCase().includes(search) ||
+        (t.ticket_id || '').toLowerCase().includes(search)
+      );
+    }
+
+    // Advanced: date range
+    const dateFrom = document.getElementById('filterDateFrom').value;
+    const dateTo = document.getElementById('filterDateTo').value;
+    if (dateFrom) {
+      filtered = filtered.filter(t => t.created_at >= dateFrom);
+    }
+    if (dateTo) {
+      const end = dateTo + 'T23:59:59';
+      filtered = filtered.filter(t => t.created_at <= end);
+    }
+
+    // Advanced: category
+    const catFilter = document.getElementById('filterCategory').value;
+    if (catFilter) {
+      filtered = filtered.filter(t => t.category === catFilter);
+    }
+
+    document.getElementById('ticketCount').textContent = `(${filtered.length})`;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="ticket-empty">${i18n.t('no_tickets')}</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => {
+      const time = timeAgo(t.created_at);
+      const selected = t.ticket_id === selectedTicketId ? 'selected' : '';
+      const escHighlight = t.status === 'escalated' ? 'escalated-highlight' : '';
+      let slaBadge = '';
+      if (t.sla_deadline && t.status !== 'closed') {
+        const sla = getSLAStatus(t.sla_deadline, t.status);
+        slaBadge = `<span class="sla-badge ${sla.cls}">${sla.short}</span>`;
+      }
+      return `
+        <div class="ticket-item ${selected} ${escHighlight}" onclick="selectTicket('${esc(t.ticket_id)}')">
+          <div class="ticket-item-top">
+            <span class="order-id">📦 ${esc(t.order_id || '—')}</span>
+            <span class="ticket-time">${time}</span>
+          </div>
+          <div class="ticket-item-mid">
+            <span class="badge ${t.status}">${statusLabel(t.status)}</span>
+            <span class="badge ${t.ticket_type}">${i18n.typeLabel(t.ticket_type)}</span>
+            ${t.category ? `<span style="font-size:11px;color:#999">${esc(t.category)}</span>` : ''}
+            ${slaBadge}
+          </div>
+          <div class="ticket-info">
+            ${esc(t.branch_name || '—')} • ${esc(t.brand_name || '—')}
+            ${t.driver_id ? ' • ' + i18n.t('label_driver') + ': ' + esc(t.driver_id) : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Auto-populate category filter
+    populateCategoryFilter();
+  };
+
+  // ===== REPORTS =====
+  async function loadReports() {
+    if (!allTickets.length) await loadTickets();
+
+    const total = allTickets.length;
+    const open = allTickets.filter(t => t.status === 'open' || t.status === 'ai_active').length;
+    const escalated = allTickets.filter(t => t.status === 'escalated').length;
+    const closed = allTickets.filter(t => t.status === 'closed').length;
+    const aiResolved = allTickets.filter(t => t.status === 'closed' && !t.was_escalated).length;
+    const drivers = allTickets.filter(t => t.ticket_type === 'driver').length;
+    const restaurants = allTickets.filter(t => t.ticket_type === 'restaurant').length;
+
+    const closedWithTime = allTickets.filter(t => t.status === 'closed' && t.resolved_at && t.created_at);
+    let avgMs = 0;
+    if (closedWithTime.length > 0) {
+      avgMs = closedWithTime.reduce((s, t) => s + (new Date(t.resolved_at) - new Date(t.created_at)), 0) / closedWithTime.length;
+    }
+
+    // Stats grid
+    document.getElementById('reportStats').innerHTML = `
+      <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">${i18n.t('report_total')}</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--orange)">${open}</div><div class="stat-lbl">${i18n.t('report_open')}</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--red)">${escalated}</div><div class="stat-lbl">${i18n.t('report_escalated')}</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green)">${closed}</div><div class="stat-lbl">${i18n.t('report_closed')}</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--blue)">${total > 0 ? Math.round((aiResolved / total) * 100) : 0}%</div><div class="stat-lbl">${i18n.t('report_ai_rate')}</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--purple)">${formatDuration(avgMs)}</div><div class="stat-lbl">${i18n.t('report_avg_time')}</div></div>
+    `;
+
+    // Status bar chart
+    const statusData = [
+      { label: i18n.t('chart_open'), count: allTickets.filter(t => t.status === 'open').length, color: '#3b82f6' },
+      { label: i18n.t('chart_ai'), count: allTickets.filter(t => t.status === 'ai_active').length, color: '#6366f1' },
+      { label: i18n.t('chart_escalated'), count: escalated, color: '#f59e0b' },
+      { label: i18n.t('chart_closed'), count: closed, color: '#10b981' },
+    ];
+    const maxStatus = Math.max(...statusData.map(d => d.count), 1);
+    document.getElementById('chartStatus').innerHTML = statusData.map(d => `
+      <div class="bar-row">
+        <div class="bar-label">${d.label}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(d.count / maxStatus * 100)}%;background:${d.color}">
+            <span>${d.count}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Type donut (simple CSS-based)
+    const driverPct = total > 0 ? Math.round(drivers / total * 100) : 0;
+    const restPct = total > 0 ? 100 - driverPct : 0;
+    document.getElementById('chartType').innerHTML = `
+      <svg class="donut-svg" viewBox="0 0 42 42">
+        <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#e5e7eb" stroke-width="5"/>
+        <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#3b5998" stroke-width="5"
+          stroke-dasharray="${driverPct} ${100 - driverPct}" stroke-dashoffset="25" stroke-linecap="round"/>
+        <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#be185d" stroke-width="5"
+          stroke-dasharray="${restPct} ${100 - restPct}" stroke-dashoffset="${25 - driverPct}" stroke-linecap="round"/>
+        <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="6" fill="#333" font-weight="700">${total}</text>
+      </svg>
+      <div class="donut-legend">
+        <div class="donut-legend-item"><div class="donut-legend-color" style="background:#3b5998"></div>${i18n.t('type_driver')}: ${drivers} (${driverPct}%)</div>
+        <div class="donut-legend-item"><div class="donut-legend-color" style="background:#be185d"></div>${i18n.t('type_restaurant')}: ${restaurants} (${restPct}%)</div>
+      </div>
+    `;
+
+    // Category breakdown
+    const catCounts = {};
+    allTickets.forEach(t => { if (t.category) catCounts[t.category] = (catCounts[t.category] || 0) + 1; });
+    const catSorted = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const maxCat = catSorted.length > 0 ? catSorted[0][1] : 1;
+    const catColors = ['#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#84cc16', '#f97316'];
+    document.getElementById('chartCategories').innerHTML = catSorted.map((c, i) => `
+      <div class="bar-row">
+        <div class="bar-label">${esc(c[0])}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(c[1] / maxCat * 100)}%;background:${catColors[i % catColors.length]}">
+            <span>${c[1]}</span>
+          </div>
+        </div>
+      </div>
+    `).join('') || `<div style="color:#999;font-size:12px;padding:10px">${i18n.t('no_category_data')}</div>`;
+
+    // Daily volume (last 7 days)
+    const dailyCounts = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().split('T')[0];
+      dailyCounts[key] = 0;
+    }
+    allTickets.forEach(t => {
+      const day = (t.created_at || '').split('T')[0];
+      if (dailyCounts.hasOwnProperty(day)) dailyCounts[day]++;
+    });
+    const dailyEntries = Object.entries(dailyCounts);
+    const maxDaily = Math.max(...dailyEntries.map(d => d[1]), 1);
+    document.getElementById('chartDaily').innerHTML = dailyEntries.map(d => {
+      const dayLabel = new Date(d[0]).toLocaleDateString(i18n.currentLang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      return `
+        <div class="bar-row">
+          <div class="bar-label">${dayLabel}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${(d[1] / maxDaily * 100)}%;background:var(--blue)">
+              <span>${d[1]}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== LOGS =====
+  async function loadLogs() {
+    const level = document.getElementById('logLevelFilter').value;
+    const action = document.getElementById('logActionFilter').value;
+    const limit = document.getElementById('logLimit').value || 100;
+
+    const params = new URLSearchParams();
+    if (level) params.set('level', level);
+    if (action) params.set('action', action);
+    params.set('limit', limit);
+
+    try {
+      const res = await fetch(`${API}/api/logs?${params}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('logsList').innerHTML = `<div style="text-align:center;padding:40px;color:#ef4444">${i18n.t('log_access_denied')}</div>`;
+        return;
+      }
+
+      document.getElementById('logCount').textContent = `${i18n.t('log_showing')} ${data.count} ${i18n.t('log_logs')}`;
+
+      if (data.logs.length === 0) {
+        document.getElementById('logsList').innerHTML = `<div style="text-align:center;padding:40px;color:#999">${i18n.t('log_no_logs')}</div>`;
+        return;
+      }
+
+      document.getElementById('logsList').innerHTML = data.logs.map(l => {
+        const time = l.created_at ? new Date(l.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+        const date = l.created_at ? new Date(l.created_at).toLocaleDateString() : '';
+        let details = l.details || '';
+        if (details.startsWith('{') || details.startsWith('[')) {
+          try { details = JSON.stringify(JSON.parse(details), null, 0); } catch(e) {}
+        }
+        const method = l.method ? `<span style="font-weight:600;color:var(--blue)">${esc(l.method)}</span> ` : '';
+        const path = l.path ? `<span style="color:var(--navy)">${esc(l.path)}</span> ` : '';
+        const statusCode = l.status_code ? `<span style="color:${l.status_code < 400 ? 'var(--green)' : 'var(--red)'}">[${l.status_code}]</span> ` : '';
+        const duration = l.duration_ms ? `<span style="color:var(--text-light)">${l.duration_ms}ms</span>` : '';
+
+        return `
+          <div class="log-item">
+            <span class="log-level ${l.level}">${l.level}</span>
+            <span class="log-time">${date}<br>${time}</span>
+            <span class="log-action">${esc(l.action)}</span>
+            <span class="log-details">${method}${path}${statusCode}${duration} ${esc(details)}</span>
+            <span class="log-user">${l.username ? '👤 ' + esc(l.username) : ''}</span>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      document.getElementById('logsList').innerHTML = `<div style="text-align:center;padding:40px;color:#ef4444">${i18n.t('log_load_failed')}</div>`;
+    }
+  }
+
+  // ===== I18N INIT =====
+  i18n.init();
+
+  // Re-render dynamic content when language changes
+  window.addEventListener('langChanged', () => {
+    renderTickets();
+    if (selectedTicketId) selectTicket(selectedTicketId);
+    if (document.getElementById('tabContentReports').classList.contains('active')) loadReports();
+    if (document.getElementById('tabContentLogs').classList.contains('active')) loadLogs();
+  });
+
+  // ===== DARK MODE =====
+  (function initDarkMode() {
+    const saved = localStorage.getItem('sq_theme');
+    if (saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('darkModeBtn').textContent = '☀️';
+    }
+  })();
+
+  function toggleDarkMode() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('sq_theme', 'light');
+      document.getElementById('darkModeBtn').textContent = '🌙';
+      document.getElementById('sidebarDarkIcon').textContent = '🌙';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('sq_theme', 'dark');
+      document.getElementById('darkModeBtn').textContent = '☀️';
+      document.getElementById('sidebarDarkIcon').textContent = '☀️';
+    }
+  }
+
+  // ===== SIDEBAR =====
+  function toggleSidebar() {
+    const sidebar = document.getElementById('mainSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const isOpen = sidebar.classList.contains('open');
+    if (isOpen) {
+      closeSidebar();
+    } else {
+      sidebar.classList.add('open');
+      overlay.classList.add('open');
+      // sync user info
+      document.getElementById('sidebarUserName').textContent = currentUser.full_name || currentUser.username || '—';
+      document.getElementById('sidebarUserRole').textContent = currentUser.role_label_ar || currentUser.role || '—';
+      // sync dark icon
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.getElementById('sidebarDarkIcon').textContent = isDark ? '☀️' : '🌙';
+      // show/hide user management submenu based on manage_agents permission
+      const usermgmtBtn = document.getElementById('snav-usermgmt');
+      if (usermgmtBtn) {
+        const canManage = hasPermission('manage_agents') || hasPermission('manage_roles');
+        usermgmtBtn.style.display = canManage ? '' : 'none';
+        document.getElementById('usermgmtSubmenu').style.display = canManage ? '' : 'none';
+      }
+      // sub-items: users needs manage_agents, roles/perms need manage_roles
+      const snavUsers = document.getElementById('snav-users');
+      if (snavUsers) snavUsers.style.display = hasPermission('manage_agents') ? '' : 'none';
+      const snavRoles = document.getElementById('snav-roles');
+      if (snavRoles) snavRoles.style.display = hasPermission('manage_roles') ? '' : 'none';
+      const snavPerms = document.getElementById('snav-perms');
+      if (snavPerms) snavPerms.style.display = hasPermission('manage_roles') ? '' : 'none';
+      // show/hide cities based on role
+      const citiesBtn = document.getElementById('snav-cities');
+      if (citiesBtn) {
+        citiesBtn.style.display = hasPermission('manage_agents') ? '' : 'none';
+      }
+      // show/hide brands based on role
+      const brandsBtn = document.getElementById('snav-brands');
+      if (brandsBtn) {
+        brandsBtn.style.display = hasPermission('manage_agents') ? '' : 'none';
+      }
+      // show/hide logs/reports based on permissions
+      const logsBtn = document.getElementById('snav-logs');
+      const reportsBtn = document.getElementById('snav-reports');
+      if (logsBtn) logsBtn.style.display = hasPermission('view_reports') ? '' : 'none';
+      if (reportsBtn) reportsBtn.style.display = (hasPermission('view_reports') || hasPermission('view_stats')) ? '' : 'none';
+    }
+  }
+
+  function toggleUserMgmtSubmenu() {
+    const btn = document.getElementById('snav-usermgmt');
+    const submenu = document.getElementById('usermgmtSubmenu');
+    btn.classList.toggle('expanded');
+    submenu.classList.toggle('open');
+  }
+
+  function closeSidebar() {
+    document.getElementById('mainSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+
+  // ===== CITIES MANAGEMENT =====
+  let allCities = [];
+
+  function openCitiesManager() {
+    closeSidebar();
+    document.getElementById('citiesModal').classList.add('show');
+    loadCities();
+  }
+
+  function closeCitiesModal() {
+    document.getElementById('citiesModal').classList.remove('show');
+  }
+
+  async function loadCities() {
+    try {
+      const res = await fetch(`${API}/api/cities?all=1`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) {
+        allCities = data.cities;
+        renderCitiesList();
+      }
+    } catch (e) {
+      document.getElementById('citiesList').innerHTML =
+        '<div style="text-align:center;color:#ef4444;padding:20px">خطأ في الاتصال</div>';
+    }
+  }
+
+  function renderCitiesList() {
+    const container = document.getElementById('citiesList');
+    if (!allCities.length) {
+      container.innerHTML = '<div style="text-align:center;color:#999;padding:20px">لا توجد مدن. أضف مدينة جديدة!</div>';
+      return;
+    }
+    container.innerHTML = allCities.map(c => `
+      <div class="city-item">
+        <div class="city-names">
+          <div class="city-ar">${esc(c.name_ar)}</div>
+          <div class="city-en">${esc(c.name_en)}</div>
+        </div>
+        <span class="city-status ${c.active ? 'active' : 'inactive'}">${c.active ? 'فعّال' : 'معطّل'}</span>
+        <div class="city-actions">
+          <button class="btn-city-del" onclick="deleteCity(${c.id}, '${esc(c.name_ar)}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function addCity() {
+    const nameAr = document.getElementById('cityNameAr').value.trim();
+    const nameEn = document.getElementById('cityNameEn').value.trim();
+    const msgEl = document.getElementById('cityMsg');
+
+    if (!nameAr || !nameEn) {
+      msgEl.textContent = 'يرجى إدخال اسم المدينة بالعربي والإنجليزي';
+      msgEl.className = 'msg error show';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/api/cities`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name_ar: nameAr, name_en: nameEn })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        return;
+      }
+      msgEl.textContent = 'تمت إضافة المدينة بنجاح!';
+      msgEl.className = 'msg success show';
+      document.getElementById('cityNameAr').value = '';
+      document.getElementById('cityNameEn').value = '';
+      setTimeout(() => { msgEl.className = 'msg'; }, 2000);
+      await loadCities();
+    } catch (e) {
+      msgEl.textContent = 'خطأ في الاتصال';
+      msgEl.className = 'msg error show';
+    }
+  }
+
+  async function deleteCity(id, name) {
+    if (!confirm(`هل تريد حذف "${name}"؟`)) return;
+    try {
+      const res = await fetch(`${API}/api/cities/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) await loadCities();
+    } catch (e) {}
+  }
+
+  // ===== BRANDS MANAGEMENT =====
+  let allBrands = [];
+
+  function openBrandsManager() {
+    closeSidebar();
+    document.getElementById('brandsModal').classList.add('show');
+    loadBrands();
+  }
+
+  function closeBrandsModal() {
+    document.getElementById('brandsModal').classList.remove('show');
+  }
+
+  async function loadBrands() {
+    try {
+      const res = await fetch(`${API}/api/brands?all=1`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) {
+        allBrands = data.brands;
+        renderBrandsList();
+      }
+    } catch (e) {
+      document.getElementById('brandsList').innerHTML =
+        '<div style="text-align:center;color:#ef4444;padding:20px">خطأ في الاتصال</div>';
+    }
+  }
+
+  function renderBrandsList() {
+    const container = document.getElementById('brandsList');
+    if (!allBrands.length) {
+      container.innerHTML = '<div style="text-align:center;color:#999;padding:20px">لا توجد براندات. أضف براند جديد!</div>';
+      return;
+    }
+    container.innerHTML = allBrands.map(b => `
+      <div class="brand-item">
+        <div class="brand-names">
+          <div class="brand-ar">${esc(b.name_ar)}</div>
+          <div class="brand-en">${esc(b.name_en)}</div>
+        </div>
+        <span class="brand-status ${b.active ? 'active' : 'inactive'}">${b.active ? 'فعّال' : 'معطّل'}</span>
+        <div class="brand-actions">
+          <button class="btn-brand-del" onclick="deleteBrand(${b.id}, '${esc(b.name_ar)}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function addBrand() {
+    const nameAr = document.getElementById('brandNameAr').value.trim();
+    const nameEn = document.getElementById('brandNameEn').value.trim();
+    const msgEl = document.getElementById('brandMsg');
+
+    if (!nameAr || !nameEn) {
+      msgEl.textContent = 'يرجى إدخال اسم البراند بالعربي والإنجليزي';
+      msgEl.className = 'msg error show';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/api/brands`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name_ar: nameAr, name_en: nameEn })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        return;
+      }
+      msgEl.textContent = 'تمت إضافة البراند بنجاح!';
+      msgEl.className = 'msg success show';
+      document.getElementById('brandNameAr').value = '';
+      document.getElementById('brandNameEn').value = '';
+      setTimeout(() => { msgEl.className = 'msg'; }, 2000);
+      await loadBrands();
+    } catch (e) {
+      msgEl.textContent = 'خطأ في الاتصال';
+      msgEl.className = 'msg error show';
+    }
+  }
+
+  async function deleteBrand(id, name) {
+    if (!confirm(`هل تريد حذف "${name}"؟`)) return;
+    try {
+      const res = await fetch(`${API}/api/brands/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) await loadBrands();
+    } catch (e) {}
+  }
+
+  // ===== ROLES MANAGEMENT =====
+  let allRoles = [];
+  let allPermissions = [];
+  let editingRoleKey = null;
+
+  function openRolesManager() {
+    closeSidebar();
+    document.getElementById('rolesModal').classList.add('show');
+    loadRolesData();
+  }
+
+  function closeRolesModal() {
+    document.getElementById('rolesModal').classList.remove('show');
+    cancelRoleForm();
+  }
+
+  async function loadRolesData() {
+    try {
+      const [rolesRes, permsRes] = await Promise.all([
+        fetch(`${API}/api/roles?all=1`, { headers: { 'Authorization': 'Bearer ' + token } }),
+        fetch(`${API}/api/roles/permissions`, { headers: { 'Authorization': 'Bearer ' + token } })
+      ]);
+      const rolesData = await rolesRes.json();
+      const permsData = await permsRes.json();
+      if (rolesData.success) allRoles = rolesData.roles;
+      if (permsData.success) allPermissions = permsData.permissions;
+      renderRolesList();
+    } catch (e) {
+      document.getElementById('rolesList').innerHTML =
+        '<div style="text-align:center;color:#ef4444;padding:20px">خطأ في الاتصال</div>';
+    }
+  }
+
+  function renderRolesList() {
+    const container = document.getElementById('rolesList');
+    if (!allRoles.length) {
+      container.innerHTML = '<div style="text-align:center;color:#999;padding:20px">لا توجد أدوار.</div>';
+      return;
+    }
+    container.innerHTML = allRoles.map(r => {
+      const isSystem = r.is_system ? '<span class="role-badge-system">نظام</span>' : '';
+      const deleteBtn = r.is_system ? '' : `<button class="btn-role-del" onclick="deleteRole('${esc(r.key)}', '${esc(r.label_ar)}')">🗑️</button>`;
+
+      return `
+      <div class="role-item">
+        <div class="role-item-header">
+          <div class="role-item-info">
+            <div class="role-item-name">${esc(r.label_ar)} <span style="font-weight:400;color:var(--text-light);font-size:11px">(${esc(r.label)})</span></div>
+            <div class="role-item-key">${esc(r.key)}</div>
+          </div>
+          <div class="role-item-badges">
+            <span class="role-badge-level">مستوى ${r.level}</span>
+            ${isSystem}
+            ${r.active ? '' : '<span class="role-badge-system" style="background:#fee2e2;color:#991b1b">معطّل</span>'}
+          </div>
+          <div class="role-item-actions">
+            <button class="btn-role-edit" onclick="editRole('${esc(r.key)}')">✏️</button>
+            ${deleteBtn}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function showRoleForm() {
+    editingRoleKey = null;
+    document.getElementById('roleFormTitle').textContent = 'إضافة دور جديد';
+    document.getElementById('roleKey').value = '';
+    document.getElementById('roleKey').disabled = false;
+    document.getElementById('roleLabelAr').value = '';
+    document.getElementById('roleLabelEn').value = '';
+    document.getElementById('roleLevel').value = '1';
+    document.getElementById('roleFormWrap').style.display = '';
+  }
+
+  function editRole(key) {
+    const role = allRoles.find(r => r.key === key);
+    if (!role) return;
+    editingRoleKey = key;
+    document.getElementById('roleFormTitle').textContent = 'تعديل دور: ' + role.label_ar;
+    document.getElementById('roleKey').value = role.key;
+    document.getElementById('roleKey').disabled = true;
+    document.getElementById('roleLabelAr').value = role.label_ar;
+    document.getElementById('roleLabelEn').value = role.label;
+    document.getElementById('roleLevel').value = String(role.level);
+    document.getElementById('roleFormWrap').style.display = '';
+  }
+
+  function cancelRoleForm() {
+    document.getElementById('roleFormWrap').style.display = 'none';
+    editingRoleKey = null;
+  }
+
+  async function saveRole() {
+    const key = document.getElementById('roleKey').value.trim();
+    const label_ar = document.getElementById('roleLabelAr').value.trim();
+    const label = document.getElementById('roleLabelEn').value.trim();
+    const level = parseInt(document.getElementById('roleLevel').value, 10);
+    const msgEl = document.getElementById('roleMsg');
+
+    if (!key || !label_ar || !label) {
+      msgEl.textContent = 'يرجى تعبئة جميع الحقول';
+      msgEl.className = 'msg error show';
+      return;
+    }
+
+    try {
+      const isEdit = !!editingRoleKey;
+      const url = isEdit ? `${API}/api/roles/${editingRoleKey}` : `${API}/api/roles`;
+      const method = isEdit ? 'PATCH' : 'POST';
+      const body = { key, label, label_ar, level };
+      // On edit, preserve existing permissions
+      if (isEdit) {
+        const existing = allRoles.find(r => r.key === editingRoleKey);
+        if (existing) body.permissions = existing.permissions;
+      }
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        return;
+      }
+      msgEl.textContent = isEdit ? 'تم تحديث الدور بنجاح!' : 'تمت إضافة الدور بنجاح!';
+      msgEl.className = 'msg success show';
+      setTimeout(() => { msgEl.className = 'msg'; }, 2000);
+      cancelRoleForm();
+      await loadRolesData();
+    } catch (e) {
+      msgEl.textContent = 'خطأ في الاتصال';
+      msgEl.className = 'msg error show';
+    }
+  }
+
+  async function deleteRole(key, name) {
+    if (!confirm(`هل تريد حذف دور "${name}"؟`)) return;
+    const msgEl = document.getElementById('roleMsg');
+    try {
+      const res = await fetch(`${API}/api/roles/${key}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        return;
+      }
+      await loadRolesData();
+    } catch (e) {}
+  }
+
+  // ===== PERMISSIONS MANAGEMENT =====
+  function openPermsManager() {
+    closeSidebar();
+    document.getElementById('permsModal').classList.add('show');
+    loadPermsMatrix();
+  }
+
+  function closePermsModal() {
+    document.getElementById('permsModal').classList.remove('show');
+  }
+
+  async function loadPermsMatrix() {
+    try {
+      // Ensure data is loaded
+      if (!allRoles.length || !allPermissions.length) {
+        const [rolesRes, permsRes] = await Promise.all([
+          fetch(`${API}/api/roles?all=1`, { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch(`${API}/api/roles/permissions`, { headers: { 'Authorization': 'Bearer ' + token } })
+        ]);
+        const rolesData = await rolesRes.json();
+        const permsData = await permsRes.json();
+        if (rolesData.success) allRoles = rolesData.roles;
+        if (permsData.success) allPermissions = permsData.permissions;
+      }
+      renderPermsMatrix();
+    } catch (e) {
+      document.getElementById('permsMatrixWrap').innerHTML =
+        '<div style="text-align:center;color:#ef4444;padding:20px">خطأ في الاتصال</div>';
+    }
+  }
+
+  function renderPermsMatrix() {
+    const wrap = document.getElementById('permsMatrixWrap');
+    const activeRoles = allRoles.filter(r => r.active);
+    if (!activeRoles.length || !allPermissions.length) {
+      wrap.innerHTML = '<div style="text-align:center;color:#999;padding:20px">لا توجد بيانات</div>';
+      return;
+    }
+
+    const headerCells = activeRoles.map(r =>
+      `<th title="${esc(r.label)}">${esc(r.label_ar)}</th>`
+    ).join('');
+
+    const rows = allPermissions.map(p => {
+      const cells = activeRoles.map(r => {
+        const has = (r.permissions || []).includes(p.key);
+        return `<td><input type="checkbox" ${has ? 'checked' : ''} onchange="togglePerm('${esc(r.key)}', '${esc(p.key)}', this.checked)"></td>`;
+      }).join('');
+      return `<tr><td>${esc(p.label_ar)}</td>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table class="perms-matrix">
+        <thead><tr><th>الصلاحية</th>${headerCells}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  async function togglePerm(roleKey, permKey, enabled) {
+    const role = allRoles.find(r => r.key === roleKey);
+    if (!role) return;
+
+    let perms = [...(role.permissions || [])];
+    if (enabled && !perms.includes(permKey)) {
+      perms.push(permKey);
+    } else if (!enabled) {
+      perms = perms.filter(p => p !== permKey);
+    }
+
+    const msgEl = document.getElementById('permMsg');
+    try {
+      const res = await fetch(`${API}/api/roles/${roleKey}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permissions: perms })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        // Reload to revert checkbox
+        await loadPermsMatrix();
+        return;
+      }
+      // Update local data
+      role.permissions = perms;
+      msgEl.textContent = 'تم الحفظ ✓';
+      msgEl.className = 'msg success show';
+      setTimeout(() => { msgEl.className = 'msg'; }, 1000);
+    } catch (e) {
+      msgEl.textContent = 'خطأ في الاتصال';
+      msgEl.className = 'msg error show';
+      await loadPermsMatrix();
+    }
+  }
+
+  // ===== USERS MANAGEMENT (in-dashboard) =====
+  let mgrUsers = [];
+  let mgrCities = [];
+  let mgrBrands = [];
+  let editingUserId = null;
+
+  function openUsersManager() {
+    closeSidebar();
+    document.getElementById('usersModal').classList.add('show');
+    loadUsersData();
+  }
+
+  function closeUsersModal() {
+    document.getElementById('usersModal').classList.remove('show');
+    cancelUserForm();
+  }
+
+  async function loadUsersData() {
+    try {
+      const [usersRes, rolesRes, citiesRes, brandsRes] = await Promise.all([
+        fetch(`${API}/api/auth/users`, { headers: { 'Authorization': 'Bearer ' + token } }),
+        fetch(`${API}/api/roles`, { headers: { 'Authorization': 'Bearer ' + token } }),
+        fetch(`${API}/api/cities`, { headers: { 'Authorization': 'Bearer ' + token } }),
+        fetch(`${API}/api/brands`, { headers: { 'Authorization': 'Bearer ' + token } })
+      ]);
+      const usersData = await usersRes.json();
+      const rolesData = await rolesRes.json();
+      const citiesData = await citiesRes.json();
+      const brandsData = await brandsRes.json();
+      mgrUsers = usersData.users || [];
+      if (rolesData.success && rolesData.roles.length) allRoles = rolesData.roles;
+      mgrCities = citiesData.cities || [];
+      mgrBrands = brandsData.brands || [];
+      renderUsersList();
+    } catch (e) {
+      document.getElementById('usersList').innerHTML =
+        '<div style="text-align:center;color:#ef4444;padding:20px">خطأ في الاتصال</div>';
+    }
+  }
+
+  function renderUsersList() {
+    const container = document.getElementById('usersList');
+    if (!mgrUsers.length) {
+      container.innerHTML = '<div style="text-align:center;color:#999;padding:20px">لا يوجد مستخدمين</div>';
+      return;
+    }
+
+    const rows = mgrUsers.map(u => {
+      const roleObj = allRoles.find(r => r.key === u.role);
+      const roleLabel = roleObj ? roleObj.label_ar : u.role;
+      const cities = (u.assigned_cities || []).map(c => `<span class="role-perm-tag" style="font-size:9px">${esc(c)}</span>`).join(' ');
+      const brands = (u.assigned_brands || []).map(b => `<span class="role-perm-tag" style="font-size:9px;background:#fef3c7;color:#92400e">${esc(b)}</span>`).join(' ');
+      const isSelf = u.user_id === currentUser.user_id;
+      const actions = isSelf ? '<span style="color:#999;font-size:10px">أنت</span>' : `
+        <button class="user-action-btn edit" onclick="editUser2('${u.user_id}')">✏️</button>
+        <button class="user-action-btn toggle" onclick="toggleUser2('${u.user_id}', ${u.active})">${u.active ? '⏸' : '▶'}</button>
+      `;
+      return `<tr>
+        <td style="direction:ltr"><strong>${esc(u.username)}</strong></td>
+        <td>${esc(u.full_name)}</td>
+        <td><span class="badge-role ${u.role}">${esc(roleLabel)}</span> ${cities} ${brands}</td>
+        <td><span class="status-dot ${u.active ? 'active' : 'inactive'}"></span> ${u.active ? 'فعّال' : 'معطّل'}</td>
+        <td style="white-space:nowrap">${actions}</td>
+      </tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <table class="users-table">
+        <thead><tr>
+          <th>اسم المستخدم</th>
+          <th>الاسم</th>
+          <th>الدور</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  function showUserForm() {
+    editingUserId = null;
+    document.getElementById('userFormTitle').textContent = 'إضافة مستخدم جديد';
+    document.getElementById('editUserId2').value = '';
+    document.getElementById('formUsername2').value = '';
+    document.getElementById('formUsername2').disabled = false;
+    document.getElementById('formFullName2').value = '';
+    document.getElementById('formPassword2').value = '';
+    document.getElementById('formPassword2').required = true;
+    document.getElementById('pwLabel2').textContent = 'كلمة المرور';
+    renderUserRolesSelect();
+    renderUserCitiesCheckboxes([]);
+    renderUserBrandsCheckboxes([]);
+    document.getElementById('toggleCitiesAssign').checked = false;
+    document.getElementById('toggleBrandsAssign').checked = false;
+    toggleAssignSection();
+    document.getElementById('userFormWrap').style.display = '';
+  }
+
+  function editUser2(userId) {
+    const u = mgrUsers.find(x => x.user_id === userId);
+    if (!u) return;
+    editingUserId = userId;
+    document.getElementById('userFormTitle').textContent = 'تعديل: ' + u.full_name;
+    document.getElementById('editUserId2').value = userId;
+    document.getElementById('formUsername2').value = u.username;
+    document.getElementById('formUsername2').disabled = true;
+    document.getElementById('formFullName2').value = u.full_name;
+    document.getElementById('formPassword2').value = '';
+    document.getElementById('formPassword2').required = false;
+    document.getElementById('pwLabel2').textContent = 'كلمة المرور (اتركها فارغة لعدم التغيير)';
+    renderUserRolesSelect(u.role);
+    const hasCities = (u.assigned_cities || []).length > 0;
+    const hasBrands = (u.assigned_brands || []).length > 0;
+    document.getElementById('toggleCitiesAssign').checked = hasCities;
+    document.getElementById('toggleBrandsAssign').checked = hasBrands;
+    renderUserCitiesCheckboxes(u.assigned_cities || []);
+    renderUserBrandsCheckboxes(u.assigned_brands || []);
+    toggleAssignSection();
+    document.getElementById('userFormWrap').style.display = '';
+  }
+
+  function cancelUserForm() {
+    document.getElementById('userFormWrap').style.display = 'none';
+    editingUserId = null;
+  }
+
+  function toggleAssignSection() {
+    const showCities = document.getElementById('toggleCitiesAssign').checked;
+    const showBrands = document.getElementById('toggleBrandsAssign').checked;
+    document.getElementById('citiesAssignWrap').style.display = showCities ? '' : 'none';
+    document.getElementById('brandsAssignWrap').style.display = showBrands ? '' : 'none';
+  }
+
+  function renderUserRolesSelect(selectedRole) {
+    const select = document.getElementById('formRole2');
+    const myLevel = allRoles.find(r => r.key === currentUser.role)?.level || 0;
+    select.innerHTML = allRoles
+      .filter(r => r.level <= myLevel)
+      .map(r => `<option value="${r.key}" ${r.key === selectedRole ? 'selected' : ''}>${esc(r.label_ar)} (${esc(r.label)})</option>`)
+      .join('');
+  }
+
+  function renderUserCitiesCheckboxes(selectedCities) {
+    const container = document.getElementById('userCitiesCheckboxes');
+    const selected = (selectedCities || []).map(c => c.toLowerCase());
+    container.innerHTML = mgrCities.map(c => {
+      const isChecked = selected.includes(c.name_ar.toLowerCase()) || selected.includes(c.name_en.toLowerCase());
+      return `<span>
+        <input type="checkbox" class="ucity-check" id="uc_${c.id}" value="${esc(c.name_ar)}" data-name-en="${esc(c.name_en)}" ${isChecked ? 'checked' : ''}>
+        <label class="ucity-label" for="uc_${c.id}">${esc(c.name_ar)} / ${esc(c.name_en)}</label>
+      </span>`;
+    }).join('') || '<span style="font-size:11px;color:#999">لا توجد مدن</span>';
+  }
+
+  function getSelectedUserCities() {
+    const checks = document.querySelectorAll('.ucity-check:checked');
+    const cities = [];
+    checks.forEach(ch => {
+      cities.push(ch.value);
+      if (ch.dataset.nameEn) cities.push(ch.dataset.nameEn);
+    });
+    return cities;
+  }
+
+  function renderUserBrandsCheckboxes(selectedBrands) {
+    const container = document.getElementById('userBrandsCheckboxes');
+    const selected = (selectedBrands || []).map(b => b.toLowerCase());
+    container.innerHTML = mgrBrands.map(b => {
+      const isChecked = selected.includes(b.name_ar.toLowerCase()) || selected.includes(b.name_en.toLowerCase());
+      return `<span>
+        <input type="checkbox" class="ubrand-check" id="ub_${b.id}" value="${esc(b.name_ar)}" data-name-en="${esc(b.name_en)}" ${isChecked ? 'checked' : ''}>
+        <label class="ubrand-label" for="ub_${b.id}">${esc(b.name_ar)} / ${esc(b.name_en)}</label>
+      </span>`;
+    }).join('') || '<span style="font-size:11px;color:#999">لا توجد براندات</span>';
+  }
+
+  function getSelectedUserBrands() {
+    const checks = document.querySelectorAll('.ubrand-check:checked');
+    const brands = [];
+    checks.forEach(ch => {
+      brands.push(ch.value);
+      if (ch.dataset.nameEn) brands.push(ch.dataset.nameEn);
+    });
+    return brands;
+  }
+
+  async function saveUser2() {
+    const username = document.getElementById('formUsername2').value.trim();
+    const full_name = document.getElementById('formFullName2').value.trim();
+    const password = document.getElementById('formPassword2').value;
+    const role = document.getElementById('formRole2').value;
+    const assigned_cities = document.getElementById('toggleCitiesAssign').checked ? getSelectedUserCities() : [];
+    const assigned_brands = document.getElementById('toggleBrandsAssign').checked ? getSelectedUserBrands() : [];
+    const msgEl = document.getElementById('userMgrMsg');
+
+    if (!username || !full_name || !role) {
+      msgEl.textContent = 'يرجى تعبئة جميع الحقول المطلوبة';
+      msgEl.className = 'msg error show';
+      return;
+    }
+
+    if (!editingUserId && !password) {
+      msgEl.textContent = 'كلمة المرور مطلوبة للمستخدم الجديد';
+      msgEl.className = 'msg error show';
+      return;
+    }
+
+    try {
+      let res;
+      if (editingUserId) {
+        const body = { full_name, role, assigned_cities, assigned_brands };
+        if (password) body.password = password;
+        res = await fetch(`${API}/api/auth/users/${editingUserId}`, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } else {
+        res = await fetch(`${API}/api/auth/users`, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, full_name, role, assigned_cities, assigned_brands })
+        });
+      }
+      const data = await res.json();
+      if (!data.success) {
+        msgEl.textContent = data.message;
+        msgEl.className = 'msg error show';
+        return;
+      }
+      msgEl.textContent = editingUserId ? 'تم تحديث المستخدم!' : 'تم إنشاء المستخدم!';
+      msgEl.className = 'msg success show';
+      setTimeout(() => { msgEl.className = 'msg'; }, 2000);
+      cancelUserForm();
+      await loadUsersData();
+    } catch (e) {
+      msgEl.textContent = 'خطأ في الاتصال';
+      msgEl.className = 'msg error show';
+    }
+  }
+
+  async function toggleUser2(userId, currentlyActive) {
+    const action = currentlyActive ? 'تعطيل' : 'تفعيل';
+    if (!confirm(`هل تريد ${action} هذا المستخدم؟`)) return;
+    try {
+      await fetch(`${API}/api/auth/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !currentlyActive })
+      });
+      await loadUsersData();
+    } catch (e) {}
+  }
+
+  function sidebarNav(section) {
+    closeSidebar();
+    switchTab(section);
+    // sync active state
+    document.querySelectorAll('.sidebar-nav button[id^="snav-"]').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('snav-' + section);
+    if (btn) btn.classList.add('active');
+  }
+
+  // keep sidebar active state in sync when switching tabs via tab bar
+  const _origSwitchTab = switchTab;
+  // patch already defined above, just hook active classes on switchTab calls
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.sidebar-nav button[id^="snav-"]').forEach(b => b.classList.remove('active'));
+      const s = document.getElementById('snav-' + tab);
+      if (s) s.classList.add('active');
+    });
+  });
+
+  // ===== NOTIFICATIONS =====
+  let notificationsEnabled = localStorage.getItem('sq_notif') !== 'off';
+
+  (function initNotif() {
+    updateNotifBtn();
+    if (notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  })();
+
+  function toggleNotifications() {
+    notificationsEnabled = !notificationsEnabled;
+    localStorage.setItem('sq_notif', notificationsEnabled ? 'on' : 'off');
+    updateNotifBtn();
+    if (notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }
+
+  function updateNotifBtn() {
+    const btn = document.getElementById('notifToggleBtn');
+    if (btn) btn.classList.toggle('muted', !notificationsEnabled);
+    if (btn) btn.title = notificationsEnabled ? 'Notifications ON — click to mute' : 'Notifications OFF — click to enable';
+  }
+
+  function showPushNotification(title, body) {
+    if (!notificationsEnabled) return;
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, icon: '/favicon.ico', tag: 'sq-notif' });
+    }
+  }
+
+  // ===== SLA HELPERS =====
+  function getSLAStatus(deadline, status) {
+    if (!deadline || status === 'closed') return null;
+    const now = new Date();
+    const end = new Date(deadline);
+    const diffMs = end - now;
+    const diffMins = Math.round(diffMs / 60000);
+    if (diffMs < 0) {
+      const over = Math.abs(diffMins);
+      return { cls: 'breach', label: `Breached ${over}m ago`, short: '🔴 Breach' };
+    }
+    if (diffMins <= 15) {
+      return { cls: 'warn', label: `Due in ${diffMins}m`, short: `⚠️ ${diffMins}m` };
+    }
+    const hrs = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    const timeStr = hrs > 0 ? `${hrs}h ${mins}m` : `${diffMins}m`;
+    return { cls: 'ok', label: `Due in ${timeStr}`, short: `🟢 ${timeStr}` };
+  }
+
+  // ===== EXPORT CSV =====
+  function exportCSV() {
+    const from = document.getElementById('exportDateFrom').value;
+    const to = document.getElementById('exportDateTo').value;
+    const status = document.getElementById('exportStatus').value;
+    const type = document.getElementById('exportType').value;
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (status) params.set('status', status);
+    if (type) params.set('ticket_type', type);
+    const url = `${API}/api/tickets/export/csv?${params}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tickets_export_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ===== ADVANCED STATS =====
+  async function loadAdvancedStats() {
+    const from = document.getElementById('advStatsFrom').value;
+    const to = document.getElementById('advStatsTo').value;
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    try {
+      const res = await fetch(`${API}/api/tickets/stats/advanced?${params}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (!data.success) return;
+      const s = data.stats;
+
+      document.getElementById('advStatsGrid').innerHTML = `
+        <div class="adv-stat-card"><div class="adv-stat-val">${s.total || 0}</div><div class="adv-stat-lbl">Total</div></div>
+        <div class="adv-stat-card"><div class="adv-stat-val" style="color:var(--green)">${s.closed || 0}</div><div class="adv-stat-lbl">Closed</div></div>
+        <div class="adv-stat-card"><div class="adv-stat-val" style="color:var(--red)">${s.escalated || 0}</div><div class="adv-stat-lbl">Escalated</div></div>
+        <div class="adv-stat-card"><div class="adv-stat-val" style="color:var(--blue)">${s.avg_resolution_mins ? Math.round(s.avg_resolution_mins) + 'm' : '—'}</div><div class="adv-stat-lbl">Avg Resolution</div></div>
+        <div class="adv-stat-card"><div class="adv-stat-val" style="color:var(--purple)">${s.sla_compliance !== undefined ? s.sla_compliance + '%' : '—'}</div><div class="adv-stat-lbl">SLA Compliance</div></div>
+      `;
+
+      // Agent performance table
+      if (s.agent_performance && s.agent_performance.length > 0) {
+        document.getElementById('advAgentTableWrap').innerHTML = `
+          <h4 style="margin:12px 0 8px;font-size:13px">👥 Agent Performance</h4>
+          <table class="agent-table">
+            <thead><tr><th>Agent</th><th>Closed</th><th>Avg Time</th></tr></thead>
+            <tbody>${s.agent_performance.map(a =>
+              `<tr><td>${esc(a.agent || '—')}</td><td>${a.closed}</td><td>${a.avg_mins ? Math.round(a.avg_mins) + 'm' : '—'}</td></tr>`
+            ).join('')}</tbody>
+          </table>`;
+      } else {
+        document.getElementById('advAgentTableWrap').innerHTML = '';
+      }
+
+      // By-hour chart
+      if (s.by_hour && s.by_hour.length > 0) {
+        const maxH = Math.max(...s.by_hour.map(h => h.count), 1);
+        document.getElementById('advHourChart').innerHTML = `
+          <h4 style="margin:0 0 8px;font-size:13px">⏰ By Hour of Day</h4>
+          <div class="bar-chart">${s.by_hour.map(h => `
+            <div class="bar-row">
+              <div class="bar-label">${String(h.hour).padStart(2,'0')}:00</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(h.count/maxH*100)}%;background:var(--purple)"><span>${h.count}</span></div></div>
+            </div>`).join('')}
+          </div>`;
+      } else {
+        document.getElementById('advHourChart').innerHTML = '';
+      }
+    } catch (e) {
+      console.error('Advanced stats error:', e);
+    }
+  }
+
+  // ===== TEMPLATES =====
+  let allTemplates = [];
+  let editingTemplateId = null;
+
+  async function loadTemplates() {
+    try {
+      const res = await fetch(`${API}/api/templates`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) allTemplates = data.templates || [];
+    } catch (e) {
+      console.error('Templates error:', e);
+    }
+  }
+
+  function openTemplatesModal() {
+    loadTemplates().then(() => {
+      renderTemplateList();
+      document.getElementById('templatesModal').classList.add('show');
+    });
+  }
+
+  function closeTemplatesModal() {
+    document.getElementById('templatesModal').classList.remove('show');
+    cancelTemplateForm();
+  }
+
+  function renderTemplateList() {
+    const search = (document.getElementById('templateSearch').value || '').toLowerCase();
+    const filtered = allTemplates.filter(t =>
+      !search ||
+      (t.title || '').toLowerCase().includes(search) ||
+      (t.content || '').toLowerCase().includes(search) ||
+      (t.category || '').toLowerCase().includes(search)
+    );
+    if (filtered.length === 0) {
+      document.getElementById('templateList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light)">No templates found</div>';
+      return;
+    }
+    const isAdmin = ['ops_manager', 'admin'].includes(currentUser.role);
+    document.getElementById('templateList').innerHTML = filtered.map(t => `
+      <div class="template-item" id="tpl-${t.id}">
+        <div class="template-item-title">${esc(t.title)}</div>
+        <div class="template-item-content">${esc(t.content)}</div>
+        <div class="template-item-footer">
+          <span>${t.category ? `<span class="template-category">${esc(t.category)}</span>` : ''} <span class="template-usage">✔ Used ${t.usage_count || 0}x</span></span>
+          <div class="template-actions">
+            <button style="background:#dbeafe;color:#1d4ed8" onclick="useTemplate(${t.id})">Use</button>
+            ${isAdmin ? `<button style="background:#fef3c7;color:#92400e" onclick="editTemplate(${t.id})">Edit</button>` : ''}
+            ${isAdmin ? `<button style="background:#fee2e2;color:#991b1b" onclick="deleteTemplate(${t.id})">Del</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function useTemplate(id) {
+    const tpl = allTemplates.find(t => t.id === id);
+    if (!tpl) return;
+    document.getElementById('agentInput').value = tpl.content;
+    closeTemplatesModal();
+    document.getElementById('agentInput').focus();
+    // Increment usage in background
+    fetch(`${API}/api/templates/${id}/use`, {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+    }).catch(() => {});
+    tpl.usage_count = (tpl.usage_count || 0) + 1;
+  }
+
+  function showTemplateForm(tpl = null) {
+    editingTemplateId = tpl ? tpl.id : null;
+    document.getElementById('templateFormTitle').textContent = tpl ? 'Edit Template' : 'Add Template';
+    document.getElementById('tplTitle').value = tpl ? tpl.title : '';
+    document.getElementById('tplContent').value = tpl ? tpl.content : '';
+    document.getElementById('tplCategory').value = tpl ? (tpl.category || '') : '';
+    document.getElementById('templateFormWrap').style.display = '';
+  }
+
+  function cancelTemplateForm() {
+    editingTemplateId = null;
+    document.getElementById('templateFormWrap').style.display = 'none';
+    document.getElementById('tplTitle').value = '';
+    document.getElementById('tplContent').value = '';
+    document.getElementById('tplCategory').value = '';
+  }
+
+  function editTemplate(id) {
+    const tpl = allTemplates.find(t => t.id === id);
+    if (tpl) showTemplateForm(tpl);
+  }
+
+  async function saveTemplate() {
+    const title = document.getElementById('tplTitle').value.trim();
+    const content = document.getElementById('tplContent').value.trim();
+    const category = document.getElementById('tplCategory').value.trim();
+    if (!title || !content) { alert('Title and content are required'); return; }
+    try {
+      let res;
+      if (editingTemplateId) {
+        res = await fetch(`${API}/api/templates/${editingTemplateId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ title, content, category })
+        });
+      } else {
+        res = await fetch(`${API}/api/templates`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ title, content, category })
+        });
+      }
+      const data = await res.json();
+      if (data.success) {
+        await loadTemplates();
+        renderTemplateList();
+        cancelTemplateForm();
+      }
+    } catch (e) {
+      console.error('Save template error:', e);
+    }
+  }
+
+  async function deleteTemplate(id) {
+    if (!confirm('Delete this template?')) return;
+    try {
+      const res = await fetch(`${API}/api/templates/${id}`, {
+        method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.success) {
+        allTemplates = allTemplates.filter(t => t.id !== id);
+        renderTemplateList();
+      }
+    } catch (e) {
+      console.error('Delete template error:', e);
+    }
+  }
+
+  // ===== ORDER LOOKUP =====
+  function openOrderModal(orderId) {
+    document.getElementById('orderLookupInput').value = orderId || '';
+    document.getElementById('orderLookupResult').innerHTML = '';
+    document.getElementById('orderModal').classList.add('show');
+    if (orderId) lookupOrder();
+  }
+
+  function closeOrderModal() {
+    document.getElementById('orderModal').classList.remove('show');
+  }
+
+  async function lookupOrder() {
+    const orderId = document.getElementById('orderLookupInput').value.trim();
+    if (!orderId) return;
+    const resultBox = document.getElementById('orderLookupResult');
+    resultBox.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light)">⏳ جاري البحث...</div>';
+    try {
+      const res = await fetch(`${API}/api/orders/${encodeURIComponent(orderId)}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (!data.success || !data.order) {
+        resultBox.innerHTML = '<div style="color:var(--red);padding:10px">❌ الطلب غير موجود</div>';
+        return;
+      }
+      const o = data.order;
+      const sourceTag = '';
+      resultBox.innerHTML = `
+        <div class="order-info-box">
+          <h4>📦 طلب #${esc(String(o.order_id || orderId))} ${sourceTag}</h4>
+          <div class="order-info-row"><span class="order-info-label">الحالة</span><span class="order-info-value">${esc(o.status || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">الفرع</span><span class="order-info-value">${esc(o.restaurant_name || o.branch_name || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">العميل</span><span class="order-info-value">${esc(o.customer_name || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">هاتف العميل</span><span class="order-info-value" dir="ltr">${esc(o.customer_phone || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">العنوان</span><span class="order-info-value">${esc(o.customer_address || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">المندوب</span><span class="order-info-value">${esc(o.driver_name || '—')}</span></div>
+          <div class="order-info-row"><span class="order-info-label">الإجمالي</span><span class="order-info-value">${o.total ? o.total + ' ر.س' : '—'}</span></div>
+          <div class="order-info-row"><span class="order-info-label">الدفع</span><span class="order-info-value">${esc(o.payment_type || '—')}</span></div>
+          ${o.details ? `<div class="order-info-row"><span class="order-info-label">ملاحظات</span><span class="order-info-value">${esc(o.details)}</span></div>` : ''}
+          ${o.created_at ? `<div class="order-info-row"><span class="order-info-label">تاريخ الطلب</span><span class="order-info-value" style="font-size:11px">${new Date(o.created_at).toLocaleString('ar-SA')}</span></div>` : ''}
+          ${o.deliver_at ? `<div class="order-info-row"><span class="order-info-label">وقت التوصيل</span><span class="order-info-value" style="font-size:11px">${new Date(o.deliver_at).toLocaleString('ar-SA')}</span></div>` : ''}
+        </div>
+        ${o.branch_lat && o.branch_lng ? `<div style="margin-top:8px;text-align:center"><button class="modal-btn primary" style="font-size:12px" onclick="closeOrderModal();setTimeout(()=>{toggleTicketMap()},200)">📍 عرض على الخريطة</button></div>` : ''}
+      `;
+    } catch (e) {
+      resultBox.innerHTML = '<div style="color:var(--red);padding:10px">خطأ في جلب بيانات الطلب</div>';
+    }
+  }
+
+  // Close modals on overlay click
+  document.getElementById('templatesModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTemplatesModal();
+  });
+  document.getElementById('orderModal').addEventListener('click', function(e) {
+    if (e.target === this) closeOrderModal();
+  });
+
+  // ===== TICKET MAP (Leaflet + OpenStreetMap) =====
+  let ticketMap = null;
+  let mapMarkers = [];
+  let mapRouteLayer = null;
+  let driverTrackingInterval = null;
+
+  function toggleTicketMap() {
+    const wrapper = document.getElementById('mapWrapper');
+    const btn = document.getElementById('mapToggleBtn');
+    const isVisible = wrapper.classList.contains('show');
+    if (isVisible) {
+      closeMap();
+    } else {
+      openMap();
+    }
+  }
+
+  function openMap() {
+    const wrapper = document.getElementById('mapWrapper');
+    const btn = document.getElementById('mapToggleBtn');
+    wrapper.classList.add('show');
+    if (btn) btn.classList.add('active');
+
+    // Initialize map if not already
+    if (!ticketMap) {
+      ticketMap = L.map('ticketMap', {
+        zoomControl: true,
+        attributionControl: false
+      }).setView([24.7136, 46.6753], 11); // Default: Riyadh
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+      }).addTo(ticketMap);
+    }
+
+    // Load location data for current ticket
+    setTimeout(() => {
+      ticketMap.invalidateSize();
+      loadTicketLocations();
+    }, 150);
+  }
+
+  function closeMap() {
+    const wrapper = document.getElementById('mapWrapper');
+    const btn = document.getElementById('mapToggleBtn');
+    wrapper.classList.remove('show');
+    if (btn) btn.classList.remove('active');
+    stopDriverTracking();
+  }
+
+  function clearMapMarkers() {
+    mapMarkers.forEach(m => m.remove());
+    mapMarkers = [];
+    if (mapRouteLayer) { mapRouteLayer.remove(); mapRouteLayer = null; }
+  }
+
+  // Creates colored circle markers
+  function createColorMarker(lat, lng, color, label, popup) {
+    const marker = L.circleMarker([lat, lng], {
+      radius: 10,
+      fillColor: color,
+      color: '#fff',
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.9
+    }).addTo(ticketMap);
+    if (popup) marker.bindPopup(`<strong>${label}</strong><br>${popup}`);
+    marker.bindTooltip(label, { permanent: false, direction: 'top', offset: [0, -8] });
+    mapMarkers.push(marker);
+    return marker;
+  }
+
+  // Driver marker (special: pulsing red)
+  function createDriverMarker(lat, lng, driverId) {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="width:18px;height:18px;background:#ef4444;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(239,68,68,0.5);animation:pulse 1.5s infinite"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+    const marker = L.marker([lat, lng], { icon }).addTo(ticketMap);
+    marker.bindPopup(`<strong>🚗 المندوب</strong><br>${driverId || ''}`);
+    marker.bindTooltip('المندوب', { permanent: false, direction: 'top', offset: [0, -12] });
+    mapMarkers.push(marker);
+    return marker;
+  }
+
+  /**
+   * Load ticket locations.
+   * ──────────────────────────────────────────
+   * 🔌 INTEGRATION POINT — Replace this function body
+   *    with a real API call when documentation is provided.
+   *
+   *    Expected API response:
+   *    {
+   *      branch:   { lat, lng, name },
+   *      customer: { lat, lng, name } | null,
+   *      driver:   { lat, lng, id }   | null
+   *    }
+   * ──────────────────────────────────────────
+   */
+  async function loadTicketLocations() {
+    clearMapMarkers();
+    if (!selectedTicketId) return;
+
+    const ticket = allTickets.find(t => t.ticket_id === selectedTicketId);
+    if (!ticket) return;
+
+    // Try to load real location data from order API
+    if (ticket.order_id) {
+      try {
+        const res = await fetch(`${API}/api/orders/${encodeURIComponent(ticket.order_id)}`, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (data.success && data.order) {
+          const o = data.order;
+          const locations = {};
+
+          // Branch location
+          if (o.branch_lat && o.branch_lng) {
+            locations.branch = { lat: parseFloat(o.branch_lat), lng: parseFloat(o.branch_lng), name: o.branch_name || ticket.branch_name || 'الفرع' };
+          }
+          // Customer location
+          if (o.customer_lat && o.customer_lng) {
+            locations.customer = { lat: parseFloat(o.customer_lat), lng: parseFloat(o.customer_lng), name: o.customer_name || 'العميل' };
+          }
+          // Driver location
+          if (o.driver_lat && o.driver_lng) {
+            locations.driver = { lat: parseFloat(o.driver_lat), lng: parseFloat(o.driver_lng), id: o.driver_id || '' };
+          }
+
+          if (locations.branch || locations.customer || locations.driver) {
+            renderLocationsOnMap(locations, ticket);
+            return;
+          }
+        }
+      } catch(e) {
+        console.warn('Map: Could not load order locations:', e.message);
+      }
+    }
+
+    // No data available — show message
+    if (ticketMap) {
+      ticketMap.setView([24.7136, 46.6753], 11);
+    }
+  }
+
+  function renderLocationsOnMap(loc, ticket) {
+    const bounds = [];
+
+    // Branch marker (blue)
+    if (loc.branch && loc.branch.lat && loc.branch.lng) {
+      createColorMarker(loc.branch.lat, loc.branch.lng, '#3b82f6',
+        '🏢 الفرع', loc.branch.name || ticket.branch_name || '');
+      bounds.push([loc.branch.lat, loc.branch.lng]);
+    }
+
+    // Customer marker (green)
+    if (loc.customer && loc.customer.lat && loc.customer.lng) {
+      createColorMarker(loc.customer.lat, loc.customer.lng, '#10b981',
+        '📍 العميل', loc.customer.name || '');
+      bounds.push([loc.customer.lat, loc.customer.lng]);
+    }
+
+    // Driver marker (red, animated)
+    if (loc.driver && loc.driver.lat && loc.driver.lng) {
+      createDriverMarker(loc.driver.lat, loc.driver.lng,
+        loc.driver.id || ticket.driver_id || '');
+      bounds.push([loc.driver.lat, loc.driver.lng]);
+      // Start live tracking simulation
+      startDriverTracking(loc.driver);
+    }
+
+    // Draw route line between points
+    if (bounds.length >= 2) {
+      mapRouteLayer = L.polyline(bounds, {
+        color: '#6366f1', weight: 3, opacity: 0.6, dashArray: '8 6'
+      }).addTo(ticketMap);
+    }
+
+    // Fit bounds
+    if (bounds.length > 0) {
+      if (bounds.length === 1) {
+        ticketMap.setView(bounds[0], 14);
+      } else {
+        ticketMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      }
+    }
+  }
+
+  /**
+   * Live driver tracking — uses Socket.io for real-time GPS updates.
+   * Falls back to polling /api/orders/:id/tracking every 30s.
+   */
+  function startDriverTracking(driverLoc) {
+    stopDriverTracking();
+    if (!selectedTicketId) return;
+
+    const ticket = allTickets.find(t => t.ticket_id === selectedTicketId);
+    if (!ticket || !ticket.order_id) return;
+
+    // Polling fallback for when no webhooks are arriving
+    driverTrackingInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`${API}/api/orders/${encodeURIComponent(ticket.order_id)}/tracking`, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (data.success && data.current && data.current.driver_lat && data.current.driver_lng) {
+          updateDriverMarker(data.current.driver_lat, data.current.driver_lng);
+        }
+      } catch(e) { /* ignore */ }
+    }, 30000);
+  }
+
+  function stopDriverTracking() {
+    if (driverTrackingInterval) {
+      clearInterval(driverTrackingInterval);
+      driverTrackingInterval = null;
+    }
+  }
+
+  function updateDriverMarker(lat, lng) {
+    // Find the driver marker (last non-circle marker) and update
+    const driverMarker = mapMarkers.find(m => m instanceof L.Marker);
+    if (driverMarker) {
+      driverMarker.setLatLng([lat, lng]);
+    }
+  }
+
+  // Add CSS animation for driver pulse via JS (avoid extra style tag)
+  (function() {
+    const style = document.createElement('style');
+    style.textContent = '@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:0.7} }';
+    document.head.appendChild(style);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlShrouq Support — Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 380px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .logo {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #fff; font-size: 20px;
+      margin: 0 auto 16px;
+    }
+    h1 {
+      font-size: 20px; color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 13px; color: #999;
+      margin-bottom: 28px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+      text-align: right;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px; font-weight: 600; color: #555;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      direction: ltr;
+      text-align: left;
+    }
+    .form-group input:focus {
+      border-color: #3b82f6;
+    }
+    .error-msg {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .login-btn:hover { opacity: 0.9; }
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: #ccc;
+    }
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px;
+      background: rgba(255,255,255,0.15); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3); padding: 6px 14px;
+      border-radius: 20px; cursor: pointer; font-size: 12px;
+      font-family: inherit; transition: all 0.2s; z-index: 100;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.25); }
+    [dir="ltr"] .form-group { text-align: left; }
+  </style>
+</head>
+<body>
+
+<button class="lang-toggle" onclick="i18n.toggleLang()">🌐 EN</button>
+
+<div class="login-card">
+  <div class="logo">SQ</div>
+  <h1>AlShrouq Support</h1>
+  <p class="subtitle" data-i18n="login_title">تسجيل دخول لوحة تحكم الدعم الفني</p>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <form id="loginForm" onsubmit="handleLogin(event)">
+    <div class="form-group">
+      <label data-i18n="username_label">اسم المستخدم</label>
+      <input type="text" id="username" placeholder="Username" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label data-i18n="password_label">كلمة المرور</label>
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="login-btn" id="loginBtn" data-i18n="login_btn">تسجيل الدخول</button>
+  </form>
+
+  <p class="footer" data-i18n="login_footer">AlShrouq Express — Support System v3.0</p>
+</div>
+
+<script src="/i18n.js"></script>
+<script>
+  // If already logged in, redirect to dashboard
+  if (localStorage.getItem('sq_token')) {
+    window.location.href = '/dashboard.html';
+  }
+
+  // Init i18n
+  i18n.init();
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errorEl = document.getElementById('errorMsg');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    errorEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = i18n.t('logging_in');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        errorEl.textContent = data.message === 'Invalid credentials'
+          ? i18n.t('invalid_credentials')
+          : data.message;
+        errorEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = i18n.t('login_btn');
+        return;
+      }
+
+      // Save token & user info
+      localStorage.setItem('sq_token', data.token);
+      localStorage.setItem('sq_user', JSON.stringify(data.user));
+
+      // Redirect to dashboard
+      window.location.href = '/dashboard.html';
+
+    } catch (err) {
+      errorEl.textContent = i18n.t('error_connection');
+      errorEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = i18n.t('login_btn');
+    }
+  }
+</script>
+</body>
+</html>

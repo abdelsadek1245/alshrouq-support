@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlShrouq Support — Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    .chat-container {
+      width: 400px;
+      max-width: 95vw;
+      height: 680px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    .chat-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header .logo {
+      width: 42px;
+      height: 42px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #1a1a2e;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .chat-header .info h3 {
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .chat-header .info span {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 6px;
+    }
+
+    /* ===== MESSAGES ===== */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8f9fa;
+    }
+
+    .message {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: fadeIn 0.3s ease;
+      white-space: pre-wrap;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      background: #fff;
+      color: #333;
+      align-self: flex-start;
+      border: 1px solid #e5e7eb;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.user {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message .time {
+      font-size: 10px;
+      opacity: 0.5;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* ===== CATEGORIES ===== */
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .cat-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #1a1a2e;
+      background: #fff;
+      color: #1a1a2e;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .cat-btn:hover {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    /* ===== TYPING INDICATOR ===== */
+    .typing {
+      display: none;
+      align-self: flex-start;
+      padding: 12px 20px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .typing.show { display: flex; gap: 4px; align-items: center; }
+
+    .typing span {
+      width: 8px;
+      height: 8px;
+      background: #999;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    /* ===== INPUT ===== */
+    .input-area {
+      padding: 14px 16px;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 24px;
+      font-size: 14px;
+      outline: none;
+      direction: rtl;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .input-area input:focus { border-color: #1a1a2e; }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { transform: scale(1.08); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===== ESCALATION BAR ===== */
+    .escalate-bar {
+      display: none;
+      padding: 10px 16px;
+      background: #fef3c7;
+      border-top: 1px solid #fbbf24;
+      text-align: center;
+    }
+
+    .escalate-bar.show { display: block; }
+
+    .escalate-btn {
+      padding: 8px 20px;
+      border: 2px solid #d97706;
+      background: #fff;
+      color: #d97706;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: bold;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .escalate-btn:hover {
+      background: #d97706;
+      color: #fff;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; flex-direction: column; height: 100%; }
+    .screen.active { display: flex; }
+
+    /* Welcome screen */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .welcome-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #fff;
+    }
+
+    .welcome h2 { color: #1a1a2e; font-size: 20px; }
+    .welcome p { color: #666; font-size: 14px; line-height: 1.6; }
+
+    .role-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .role-btn {
+      padding: 14px 28px;
+      border-radius: 14px;
+      border: 2px solid #1a1a2e;
+      background: #fff;
+      color: #1a1a2e;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .role-btn:hover {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    /* Category screen */
+    .cat-screen {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .cat-screen h3 {
+      color: #1a1a2e;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .cat-screen p {
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-item {
+      padding: 16px 18px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .cat-item:hover {
+      border-color: #1a1a2e;
+      background: #f8f9ff;
+    }
+
+    .cat-item .label-ar { font-size: 15px; font-weight: 600; color: #333; }
+    .cat-item .label-en { font-size: 12px; color: #999; }
+    .cat-item .arrow { font-size: 18px; color: #999; transform: scaleX(-1); }
+
+    /* Back button */
+    .back-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #1a1a2e;
+      padding: 4px;
+      transform: scaleX(-1);
+    }
+
+    .back-btn:hover { opacity: 0.6; }
+
+    /* ===== Scrollbar ===== */
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+    .lang-toggle {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 4px 12px; border-radius: 16px;
+      cursor: pointer; font-size: 12px; font-family: inherit; z-index: 10;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.25); }
+
+    [dir="ltr"] .input-area input { direction: ltr; }
+  </style>
+</head>
+<body>
+
+<div class="chat-container" style="position:relative">
+  <button class="lang-toggle" onclick="i18n.toggleLang()">🌐 EN</button>
+  <div class="chat-header">
+    <div class="logo">SQ</div>
+    <div class="info">
+      <h3>AlShrouq Support</h3>
+      <span><span class="status-dot"></span> <span data-i18n="demo_ai_powered">دعم ذكي</span></span>
+    </div>
+  </div>
+
+  <!-- Screen 1: Welcome -->
+  <div class="screen active" id="welcomeScreen">
+    <div class="welcome">
+      <div class="welcome-icon">💬</div>
+      <h2 data-i18n="demo_welcome">مرحبا بك في دعم الشروق</h2>
+      <p data-i18n="demo_choose_type">اختر نوع حسابك عشان نقدر نساعدك</p>
+      <div class="role-btns">
+        <button class="role-btn" onclick="selectRole('driver')">🚗 <span data-i18n="demo_driver">مندوب</span></button>
+        <button class="role-btn" onclick="selectRole('restaurant')">🍽️ <span data-i18n="demo_restaurant">مطعم</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Category Selection -->
+  <div class="screen" id="categoryScreen">
+    <div class="cat-screen">
+      <div class="back-row">
+        <button class="back-btn" onclick="goBack('welcome')">←</button>
+        <h3 id="catTitle" data-i18n="chat_select_issue">اختر نوع المشكلة</h3>
+      </div>
+      <p data-i18n="chat_select_issue_desc">اختر التصنيف اللي يوصف مشكلتك</p>
+      <div class="cat-list" id="catList"></div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Chat -->
+  <div class="screen" id="chatScreen">
+    <div class="messages" id="messages">
+      <div class="typing" id="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="escalate-bar" id="escalateBar">
+      <button class="escalate-btn" onclick="escalate()" data-i18n="chat_escalate">🧑‍💻 تواصل مع الدعم</button>
+    </div>
+    <div class="input-area">
+      <input type="text" id="msgInput" data-i18n-placeholder="chat_type_msg" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script>
+  // ===== STATE =====
+  const API = window.location.origin;
+  let ticketType = '';
+  let category = '';
+  let ticketId = '';
+  let messageCount = 0;
+
+  // ===== NAVIGATION =====
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goBack(to) {
+    if (to === 'welcome') showScreen('welcomeScreen');
+    else if (to === 'category') showScreen('categoryScreen');
+  }
+
+  // ===== ROLE SELECTION =====
+  async function selectRole(role) {
+    ticketType = role;
+    showScreen('categoryScreen');
+
+    // Fetch categories from API
+    try {
+      const res = await fetch(`${API}/api/ai/categories/${role}`);
+      const data = await res.json();
+
+      const list = document.getElementById('catList');
+      list.innerHTML = '';
+
+      data.categories.forEach(cat => {
+        const item = document.createElement('button');
+        item.className = 'cat-item';
+        item.innerHTML = `
+          <div>
+            <div class="label-ar">${cat.label_ar}</div>
+            <div class="label-en">${cat.label_en}</div>
+          </div>
+          <div class="arrow">›</div>
+        `;
+        item.onclick = () => selectCategory(cat.id, cat.label_ar);
+        list.appendChild(item);
+      });
+    } catch (e) {
+      document.getElementById('catList').innerHTML =
+        `<p style="color:red;text-align:center;padding:20px">${i18n.t('server_not_running')}</p>`;
+    }
+  }
+
+  // ===== CATEGORY SELECTION =====
+  async function selectCategory(catId, catLabel) {
+    category = catId;
+    showScreen('chatScreen');
+
+    // Create ticket via API
+    try {
+      const res = await fetch(`${API}/api/tickets/create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_id: 'DEMO-' + Date.now(),
+          driver_id: ticketType === 'driver' ? 'DRV-DEMO' : null,
+          restaurant_id: ticketType === 'restaurant' ? 'REST-DEMO' : null,
+          branch_name: 'Demo Branch',
+          brand_name: 'Demo Brand',
+          ticket_type: ticketType,
+          category: catId
+        })
+      });
+      const data = await res.json();
+      ticketId = data.ticket.ticket_id;
+    } catch (e) {
+      ticketId = 'demo-' + Date.now();
+    }
+
+    // Welcome message from AI
+    addMessage('bot', `${i18n.t('chat_ai_hello')}\n${i18n.t('chat_category_selected')} ${catLabel}\n\n${i18n.t('chat_how_help')}`);
+    messageCount = 0;
+
+    document.getElementById('msgInput').focus();
+  }
+
+  // ===== SEND MESSAGE =====
+  async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    addMessage('user', text);
+    messageCount++;
+
+    // Show typing
+    const typing = document.getElementById('typing');
+    typing.classList.add('show');
+    scrollToBottom();
+
+    // Send to AI API
+    try {
+      const res = await fetch(`${API}/api/ai/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticket_id: ticketId,
+          message: text,
+          ticket_context: {
+            order_id: 'DEMO-' + Date.now(),
+            driver_id: ticketType === 'driver' ? 'DRV-DEMO' : null,
+            branch_name: 'Demo Branch',
+            brand_name: 'Demo Brand',
+            ticket_type: ticketType,
+            category: category
+          }
+        })
+      });
+
+      const data = await res.json();
+      typing.classList.remove('show');
+
+      if (data.success) {
+        addMessage('bot', data.response);
+
+        // Show escalate button after 2 messages
+        if (messageCount >= 2 || data.should_escalate) {
+          document.getElementById('escalateBar').classList.add('show');
+        }
+      } else {
+        addMessage('bot', i18n.t('chat_error'));
+      }
+    } catch (e) {
+      typing.classList.remove('show');
+      addMessage('bot', i18n.t('server_not_running'));
+    }
+  }
+
+  // ===== ESCALATE =====
+  function escalate() {
+    addMessage('bot', i18n.t('chat_escalated_msg'));
+    document.getElementById('escalateBar').classList.remove('show');
+    document.getElementById('msgInput').disabled = true;
+    document.getElementById('sendBtn').disabled = true;
+  }
+
+  // ===== HELPERS =====
+  function addMessage(type, text) {
+    const messages = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${type}`;
+
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = text + `<span class="time">${now}</span>`;
+
+    // Insert before typing indicator
+    messages.insertBefore(div, document.getElementById('typing'));
+    scrollToBottom();
+  }
+
+  function scrollToBottom() {
+    const messages = document.getElementById('messages');
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  i18n.init();
+</script>
+
+</body>
+</html>

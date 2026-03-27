@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlShrouq Support — User Management</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #1a1a2e; --navy-light: #16213e; --bg: #f0f2f5;
+      --card: #fff; --border: #e5e7eb; --text: #333; --text-light: #666;
+      --green: #10b981; --orange: #f59e0b; --red: #ef4444; --blue: #3b82f6;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .topnav {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .topnav .logo {
+      width: 36px; height: 36px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: var(--navy); font-size: 12px;
+    }
+    .topnav h1 { font-size: 16px; flex: 1; }
+    .nav-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-family: inherit; text-decoration: none;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card h2 { font-size: 16px; margin-bottom: 16px; color: var(--navy); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: right; padding: 10px 12px; background: var(--bg); color: var(--text-light); font-weight: 600; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .badge-role {
+      display: inline-block; padding: 3px 10px; border-radius: 10px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-role.admin { background: #fef3c7; color: #92400e; }
+    .badge-role.ops_manager { background: #dbeafe; color: #1e40af; }
+    .badge-role.asst_ops_manager { background: #e0e7ff; color: #3730a3; }
+    .badge-role.team_leader { background: #d1fae5; color: #065f46; }
+    .badge-role.agent { background: #f3f4f6; color: #374151; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; }
+    .status-dot.active { background: var(--green); }
+    .status-dot.inactive { background: var(--red); }
+
+    .btn { padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    .btn-edit { background: #dbeafe; color: #1e40af; }
+    .btn-edit:hover { background: #bfdbfe; }
+    .btn-toggle { background: #fef3c7; color: #92400e; }
+    .btn-toggle:hover { background: #fde68a; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-delete:hover { background: #fecaca; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; padding: 28px; width: 400px; max-width: 90vw;
+    }
+    .modal h3 { margin-bottom: 18px; color: var(--navy); font-size: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-light); margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 9px 12px; border: 2px solid var(--border);
+      border-radius: 8px; font-size: 13px; outline: none; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    .btn-primary { background: var(--navy); color: #fff; padding: 9px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-cancel { background: var(--bg); color: var(--text); padding: 9px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; }
+    .msg { padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .msg.error { background: #fef2f2; color: #dc2626; }
+    .msg.success { background: #f0fdf4; color: #166534; }
+    .msg.show { display: block; }
+    .empty { text-align: center; color: var(--text-light); padding: 40px; font-size: 14px; }
+    .cities-grid {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      max-height: 160px; overflow-y: auto;
+      padding: 8px; border: 2px solid var(--border);
+      border-radius: 8px; background: #fafbfc;
+    }
+    .cities-grid:empty::after { content: 'لا توجد مدن. أضف من داشبورد الدعم.'; color: #999; font-size: 12px; }
+    .city-check { display: none; }
+    .city-check-label {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 12px; border-radius: 16px;
+      border: 2px solid var(--border); background: #fff;
+      font-size: 12px; cursor: pointer; transition: all 0.15s;
+      user-select: none;
+    }
+    .city-check-label:hover { border-color: var(--blue); }
+    .city-check:checked + .city-check-label {
+      background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: 600;
+    }
+    .city-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600;
+      background: #dbeafe; color: #1d4ed8;
+    }
+    .lang-toggle {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-family: inherit; transition: background 0.2s; margin-right: auto;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.22); }
+    [dir="ltr"] th { text-align: left; }
+  </style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="logo">SQ</div>
+  <h1 data-i18n="admin_title">👥 إدارة المستخدمين</h1>
+  <button class="lang-toggle" onclick="i18n.toggleLang()">🌐 EN</button>
+  <a href="/dashboard.html" class="nav-btn" data-i18n="admin_back">← الرجوع للداشبورد</a>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="margin:0" data-i18n="admin_users">المستخدمين</h2>
+      <button class="btn-primary" onclick="openModal()" data-i18n="admin_add_user">+ إضافة مستخدم</button>
+    </div>
+    <div id="usersTable"><div class="empty" data-i18n="loading">جاري التحميل...</div></div>
+  </div>
+</div>
+
+<!-- CREATE/EDIT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle" data-i18n="admin_new_user">إضافة مستخدم جديد</h3>
+    <div class="msg" id="modalMsg"></div>
+    <form id="userForm" onsubmit="saveUser(event)">
+      <input type="hidden" id="editUserId">
+      <div class="form-group">
+        <label data-i18n="admin_username">اسم المستخدم (Username)</label>
+        <input type="text" id="formUsername" required minlength="3" style="direction:ltr;text-align:left">
+      </div>
+      <div class="form-group">
+        <label data-i18n="admin_fullname">الاسم بالكامل</label>
+        <input type="text" id="formFullName" required>
+      </div>
+      <div class="form-group" id="passwordGroup">
+        <label id="passwordLabel" data-i18n="admin_password">كلمة المرور</label>
+        <input type="password" id="formPassword" minlength="6" style="direction:ltr;text-align:left">
+      </div>
+      <div class="form-group">
+        <label data-i18n="admin_role">الدور / الصلاحية</label>
+        <select id="formRole" required></select>
+      </div>
+      <div class="form-group" id="citiesGroup">
+        <label>🏙️ المدن المسؤول عنها (اختر مدينة أو أكثر)</label>
+        <div class="cities-grid" id="citiesCheckboxes"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()" data-i18n="cancel">إلغاء</button>
+        <button type="submit" class="btn-primary" id="saveBtn" data-i18n="save">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script>
+  const token = localStorage.getItem('sq_token');
+  const savedUser = JSON.parse(localStorage.getItem('sq_user') || 'null');
+  if (!token || !savedUser) window.location.href = '/login.html';
+
+  const API = window.location.origin;
+  let allUsers = [];
+  let allRoles = [];
+  let allCities = [];
+  let editingId = null;
+
+  function authHeaders() {
+    return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  }
+
+  // Check access
+  async function init() {
+    try {
+      const meRes = await fetch(`${API}/api/auth/me`, { headers: authHeaders() });
+      const meData = await meRes.json();
+      if (!meData.success || !meData.user.permissions.includes('manage_agents')) {
+        alert(i18n.t('admin_no_access'));
+        window.location.href = '/dashboard.html';
+        return;
+      }
+
+      const [usersRes, rolesRes, citiesRes] = await Promise.all([
+        fetch(`${API}/api/auth/users`, { headers: authHeaders() }),
+        fetch(`${API}/api/auth/roles`, { headers: authHeaders() }),
+        fetch(`${API}/api/cities`, { headers: authHeaders() })
+      ]);
+      const usersData = await usersRes.json();
+      const rolesData = await rolesRes.json();
+      const citiesData = await citiesRes.json();
+
+      allUsers = usersData.users || [];
+      allRoles = rolesData.roles || [];
+      allCities = citiesData.cities || [];
+
+      renderRolesSelect();
+      renderCitiesCheckboxes();
+      renderUsers();
+    } catch (e) {
+      document.getElementById('usersTable').innerHTML = `<div class="empty" style="color:#ef4444">${i18n.t('error_connection')}</div>`;
+    }
+  }
+
+  function renderUsers() {
+    const container = document.getElementById('usersTable');
+    if (allUsers.length === 0) {
+      container.innerHTML = `<div class="empty">${i18n.t('admin_no_users')}</div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead><tr>
+          <th>${i18n.t('th_user')}</th>
+          <th>${i18n.t('th_name')}</th>
+          <th>${i18n.t('th_role')}</th>
+          <th>${i18n.t('th_status')}</th>
+          <th>${i18n.t('th_created')}</th>
+          <th>${i18n.t('th_actions')}</th>
+        </tr></thead>
+        <tbody>
+          ${allUsers.map(u => `
+            <tr>
+              <td style="direction:ltr;text-align:${i18n.isRTL()?'right':'left'}"><strong>${esc(u.username)}</strong></td>
+              <td>${esc(u.full_name)}</td>
+              <td>
+                <span class="badge-role ${u.role}">${esc(getRoleLabel(u.role))}</span>
+                ${(u.assigned_cities && u.assigned_cities.length) ? '<br>' + u.assigned_cities.map(c => `<span class="city-tag">${esc(c)}</span>`).join(' ') : ''}
+              </td>
+              <td><span class="status-dot ${u.active ? 'active' : 'inactive'}"></span>${u.active ? i18n.t('active') : i18n.t('inactive')}</td>
+              <td>${new Date(u.created_at).toLocaleDateString(i18n.currentLang === 'ar' ? 'ar-EG' : 'en-US')}</td>
+              <td>
+                ${u.user_id !== savedUser.user_id ? `
+                  <button class="btn btn-edit" onclick="editUser('${u.user_id}')">${i18n.t('btn_edit')}</button>
+                  <button class="btn btn-toggle" onclick="toggleUser('${u.user_id}', ${u.active})">${u.active ? i18n.t('btn_deactivate') : i18n.t('btn_activate')}</button>
+                ` : `<span style="color:#999;font-size:11px">${i18n.t('you')}</span>`}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function getRoleLabel(role) {
+    const r = allRoles.find(x => x.key === role);
+    return r ? r.label_ar : role;
+  }
+
+  function renderRolesSelect() {
+    const select = document.getElementById('formRole');
+    // Only show roles at or below current user's level
+    const myLevel = allRoles.find(r => r.key === savedUser.role)?.level || 0;
+    select.innerHTML = allRoles
+      .filter(r => r.level <= myLevel)
+      .map(r => `<option value="${r.key}">${esc(r.label_ar)} (${esc(r.label)})</option>`)
+      .join('');
+  }
+
+  function renderCitiesCheckboxes(selectedCities) {
+    const container = document.getElementById('citiesCheckboxes');
+    const selected = (selectedCities || []).map(c => c.toLowerCase());
+    container.innerHTML = allCities.map(c => {
+      const isChecked = selected.includes(c.name_ar.toLowerCase()) || selected.includes(c.name_en.toLowerCase());
+      return `
+        <span>
+          <input type="checkbox" class="city-check" id="cc_${c.id}" value="${esc(c.name_ar)}" data-name-en="${esc(c.name_en)}" ${isChecked ? 'checked' : ''}>
+          <label class="city-check-label" for="cc_${c.id}">${esc(c.name_ar)} / ${esc(c.name_en)}</label>
+        </span>
+      `;
+    }).join('');
+  }
+
+  function getSelectedCities() {
+    const checks = document.querySelectorAll('.city-check:checked');
+    const cities = [];
+    checks.forEach(ch => {
+      cities.push(ch.value);
+      if (ch.dataset.nameEn) cities.push(ch.dataset.nameEn);
+    });
+    return cities;
+  }
+
+  function openModal(user) {
+    editingId = user ? user.user_id : null;
+    document.getElementById('modalTitle').textContent = user ? i18n.t('admin_edit_user') : i18n.t('admin_new_user');
+    document.getElementById('editUserId').value = editingId || '';
+    document.getElementById('formUsername').value = user ? user.username : '';
+    document.getElementById('formUsername').disabled = !!user;
+    document.getElementById('formFullName').value = user ? user.full_name : '';
+    document.getElementById('formPassword').value = '';
+    document.getElementById('formPassword').required = !user;
+    document.getElementById('formRole').value = user ? user.role : 'agent';
+
+    // Render cities checkboxes with user's currently assigned cities
+    renderCitiesCheckboxes(user ? user.assigned_cities : []);
+
+    const pwLabel = document.getElementById('passwordLabel');
+    pwLabel.textContent = user ? i18n.t('admin_password_edit') : i18n.t('admin_password');
+
+    hideMsg();
+    document.getElementById('modal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+    editingId = null;
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('modalMsg');
+    el.textContent = text;
+    el.className = `msg ${type} show`;
+  }
+  function hideMsg() {
+    document.getElementById('modalMsg').className = 'msg';
+  }
+
+  async function saveUser(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+
+    const username = document.getElementById('formUsername').value.trim();
+    const full_name = document.getElementById('formFullName').value.trim();
+    const password = document.getElementById('formPassword').value;
+    const role = document.getElementById('formRole').value;
+    const assigned_cities = getSelectedCities();
+
+    try {
+      let res;
+      if (editingId) {
+        const body = { full_name, role, assigned_cities };
+        if (password) body.password = password;
+        res = await fetch(`${API}/api/auth/users/${editingId}`, {
+          method: 'PATCH', headers: authHeaders(), body: JSON.stringify(body)
+        });
+      } else {
+        res = await fetch(`${API}/api/auth/users`, {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ username, password, full_name, role, assigned_cities })
+        });
+      }
+
+      const data = await res.json();
+      if (!data.success) {
+        showMsg(data.message, 'error');
+        btn.disabled = false;
+        return;
+      }
+
+      closeModal();
+      await init();
+    } catch (err) {
+      showMsg(i18n.t('error_connection'), 'error');
+    }
+    btn.disabled = false;
+  }
+
+  function editUser(userId) {
+    const u = allUsers.find(x => x.user_id === userId);
+    if (u) openModal(u);
+  }
+
+  async function toggleUser(userId, currentlyActive) {
+    const action = currentlyActive ? i18n.t('btn_deactivate') : i18n.t('btn_activate');
+    if (!confirm(i18n.t('confirm_toggle').replace('{action}', action))) return;
+
+    try {
+      await fetch(`${API}/api/auth/users/${userId}`, {
+        method: 'PATCH', headers: authHeaders(),
+        body: JSON.stringify({ active: !currentlyActive })
+      });
+      await init();
+    } catch (e) {
+      alert(i18n.t('error_operation'));
+    }
+  }
+
+  function esc(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  i18n.init();
+  init();
+
+  document.addEventListener('langChanged', () => {
+    renderUsers();
+  });
+</script>
+</body>
+</html>

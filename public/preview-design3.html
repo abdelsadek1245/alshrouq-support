@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التصميم 3 — Dark Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #22d3ee;
+  --primary-dim: rgba(34,211,238,0.12);
+  --accent: #a78bfa;
+  --accent-dim: rgba(167,139,250,0.15);
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2236;
+  --border: #1e293b;
+  --border-h: #334155;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --green: #34d399;
+  --orange: #fbbf24;
+  --red: #f87171;
+  --pink: #f472b6;
+  --radius: 14px;
+}
+
+body {
+  font-family: 'Cairo', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh; overflow: hidden;
+  display: flex;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 260px; background: var(--surface); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 20px 14px;
+  background-image: radial-gradient(ellipse at top right, rgba(34,211,238,0.03) 0%, transparent 60%);
+}
+.logo-row {
+  display: flex; align-items: center; gap: 10px; padding: 0 8px 20px;
+  border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.logo-sq {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), #06b6d4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: var(--bg);
+}
+.logo-text { font-size: 16px; font-weight: 800; color: var(--primary); }
+
+.nav-section { margin-bottom: 20px; }
+.nav-label { font-size: 10px; font-weight: 700; color: var(--text3); padding: 0 8px 8px; letter-spacing: 1px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--text2); transition: all 0.2s; position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.03); color: var(--text); }
+.nav-item.active {
+  background: var(--primary-dim); color: var(--primary);
+}
+.nav-item.active::before {
+  content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 18px; background: var(--primary); border-radius: 4px;
+}
+.nav-item .nbadge {
+  margin-right: auto; margin-left: 0;
+  min-width: 22px; height: 20px; border-radius: 6px;
+  font-size: 10px; font-weight: 800; display: flex; align-items: center;
+  justify-content: center; padding: 0 6px;
+}
+.nbadge.red { background: rgba(248,113,113,0.15); color: var(--red); }
+.nbadge.cyan { background: var(--primary-dim); color: var(--primary); }
+
+.sidebar .spacer { flex: 1; }
+.sidebar-footer {
+  display: flex; align-items: center; gap: 10px; padding: 14px 10px;
+  border-top: 1px solid var(--border); margin-top: 8px;
+}
+.sb-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: var(--bg);
+}
+.sb-info .sb-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.sb-info .sb-role { font-size: 10px; color: var(--text3); }
+
+/* ===== MAIN ===== */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* TOP BAR */
+.top-bar {
+  height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px; gap: 14px;
+}
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0 14px; width: 300px;
+}
+.search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(34,211,238,0.1); }
+.search-box input {
+  border: none; background: none; padding: 8px 0; font-size: 12px;
+  outline: none; font-family: inherit; color: var(--text); width: 100%;
+}
+.search-box input::placeholder { color: var(--text3); }
+.search-box span { color: var(--text3); }
+
+.tb-spacer { flex: 1; }
+
+.conn-badge {
+  display: flex; align-items: center; gap: 5px; font-size: 11px;
+  font-weight: 700; color: var(--green);
+}
+.conn-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+.tb-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--border); background: transparent;
+  cursor: pointer; color: var(--text2); display: flex;
+  align-items: center; justify-content: center; font-size: 16px;
+}
+.tb-icon:hover { background: rgba(255,255,255,0.03); border-color: var(--border-h); }
+.rel { position: relative; }
+.notif-dot {
+  position: absolute; top: 4px; left: 4px; width: 7px; height: 7px;
+  background: var(--red); border-radius: 50%;
+}
+
+/* KPI STRIP */
+.kpi-strip {
+  display: flex; gap: 12px; padding: 18px 24px; flex-shrink: 0;
+}
+.kpi-card {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px; transition: all 0.2s;
+}
+.kpi-card:hover { border-color: var(--border-h); }
+.kpi-card .k-label { font-size: 10px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-card .k-row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.kpi-card .k-val { font-size: 28px; font-weight: 800; }
+.kpi-card .k-delta {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+}
+.k-delta.up { background: rgba(52,211,153,0.12); color: var(--green); }
+.k-delta.dn { background: rgba(248,113,113,0.12); color: var(--red); }
+
+/* CONTENT */
+.content-area {
+  flex: 1; display: flex; gap: 14px; padding: 0 24px 18px; overflow: hidden;
+}
+
+/* LIST PANEL */
+.list-panel {
+  width: 370px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); display: flex; flex-direction: column;
+}
+.list-head {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.list-head h3 { font-size: 13px; font-weight: 700; }
+.filter-pills { display: flex; gap: 4px; }
+.fp {
+  padding: 5px 12px; border-radius: 8px; font-size: 10px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: transparent;
+  color: var(--text3); transition: all 0.15s; font-family: inherit;
+}
+.fp.active { background: var(--primary-dim); color: var(--primary); border-color: rgba(34,211,238,0.2); }
+.fp:hover:not(.active) { border-color: var(--border-h); color: var(--text2); }
+
+.ticket-list { flex: 1; overflow-y: auto; padding: 8px; }
+.tk-item {
+  padding: 13px 14px; border: 1px solid transparent;
+  border-radius: 12px; margin-bottom: 4px; cursor: pointer;
+  transition: all 0.2s; background: rgba(255,255,255,0.01);
+}
+.tk-item:hover { background: rgba(255,255,255,0.03); border-color: var(--border); }
+.tk-item.sel { background: var(--primary-dim); border-color: rgba(34,211,238,0.15); }
+.tk-row1 { display: flex; justify-content: space-between; }
+.tk-id { font-size: 12px; font-weight: 800; color: var(--primary); }
+.tk-ago { font-size: 10px; color: var(--text3); }
+.tk-tags { display: flex; gap: 4px; margin: 5px 0 3px; }
+.tag { padding: 2px 8px; border-radius: 5px; font-size: 9px; font-weight: 700; }
+.tag.open { background: rgba(34,211,238,0.1); color: var(--primary); }
+.tag.esc { background: rgba(251,191,36,0.1); color: var(--orange); }
+.tag.closed { background: rgba(52,211,153,0.1); color: var(--green); }
+.tag.drv { background: rgba(167,139,250,0.1); color: var(--accent); }
+.tag.rst { background: rgba(244,114,182,0.1); color: var(--pink); }
+.tk-desc { font-size: 11px; color: var(--text2); }
+.tk-meta { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* DETAIL PANEL */
+.detail-panel {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); display: flex; flex-direction: column;
+}
+.det-head {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dh-left { display: flex; align-items: center; gap: 10px; }
+.dh-id { font-size: 16px; font-weight: 800; color: var(--primary); }
+.action-btn {
+  padding: 7px 16px; border-radius: 8px; border: none; font-size: 11px;
+  font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.action-btn.resolve { background: rgba(52,211,153,0.12); color: var(--green); }
+.action-btn.resolve:hover { background: rgba(52,211,153,0.2); }
+.action-btn.escalate { background: rgba(251,191,36,0.12); color: var(--orange); }
+.action-btn.escalate:hover { background: rgba(251,191,36,0.2); }
+
+.info-bar {
+  display: flex; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.info-item {
+  background: var(--surface2); border-radius: 8px; padding: 6px 14px;
+  border: 1px solid var(--border);
+}
+.info-item .il { display: block; font-size: 9px; color: var(--text3); }
+.info-item .iv { font-size: 12px; font-weight: 700; }
+
+.chat-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.bubble {
+  max-width: 65%; padding: 12px 18px; border-radius: 16px; font-size: 13px; line-height: 1.7;
+}
+.bubble.customer {
+  align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #fff; border-bottom-right-radius: 4px;
+}
+.bubble.ai-bot {
+  align-self: flex-start; background: var(--surface2);
+  color: var(--text); border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.bubble.ai-bot::before { content: '🤖 '; }
+.bubble.agent-msg {
+  align-self: flex-start; background: var(--accent-dim);
+  color: var(--text); border: 1px solid rgba(167,139,250,0.15);
+  border-bottom-left-radius: 4px;
+}
+.bubble .btime { display: block; font-size: 10px; opacity: 0.4; margin-top: 4px; }
+
+.input-bar {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.input-bar input {
+  flex: 1; padding: 10px 18px; border: 1px solid var(--border);
+  background: var(--surface2); border-radius: 24px; font-size: 13px;
+  color: var(--text); outline: none; font-family: inherit;
+}
+.input-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(34,211,238,0.1); }
+.input-bar input::placeholder { color: var(--text3); }
+.send-btn {
+  padding: 10px 28px; background: linear-gradient(135deg, var(--primary), #06b6d4);
+  color: var(--bg); border: none; border-radius: 24px; font-size: 13px;
+  font-weight: 800; cursor: pointer; font-family: inherit;
+  box-shadow: 0 4px 16px rgba(34,211,238,0.2);
+}
+.send-btn:hover { box-shadow: 0 6px 24px rgba(34,211,238,0.3); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-h); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-row">
+    <div class="logo-sq">SQ</div>
+    <span class="logo-text">AlShrouq</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">الرئيسية</div>
+    <div class="nav-item active">📋 التيكيتس <span class="nbadge cyan">24</span></div>
+    <div class="nav-item">📊 التقارير</div>
+    <div class="nav-item">📝 السجلات</div>
+    <div class="nav-item">📄 القوالب</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">الإدارة</div>
+    <div class="nav-item">🧑‍💼 المستخدمين</div>
+    <div class="nav-item">🛡️ الأدوار</div>
+    <div class="nav-item">🔐 الصلاحيات</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">الإعدادات</div>
+    <div class="nav-item">🏙️ المدن</div>
+    <div class="nav-item">🏷️ البراندات</div>
+    <div class="nav-item">🤖 إعدادات AI <span class="nbadge red">!</span></div>
+  </div>
+
+  <span class="spacer"></span>
+
+  <div class="sidebar-footer">
+    <div class="sb-avatar">MA</div>
+    <div class="sb-info">
+      <div class="sb-name">محمد أحمد</div>
+      <div class="sb-role">مدير النظام</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="search-box"><span>🔍</span><input placeholder="بحث عن تيكيت، عميل أو طلب..."></div>
+    <span class="tb-spacer"></span>
+    <div class="conn-badge"><span class="dot"></span>متصل</div>
+    <button class="tb-icon rel">🔔<span class="notif-dot"></span></button>
+    <button class="tb-icon">🌙</button>
+    <button class="tb-icon">🚪</button>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-card"><div class="k-label">إجمالي التيكيتس</div><div class="k-row"><span class="k-val" style="color:var(--primary)">248</span><span class="k-delta up">+12%</span></div></div>
+    <div class="kpi-card"><div class="k-label">مفتوح</div><div class="k-row"><span class="k-val" style="color:var(--green)">42</span><span class="k-delta up">+5</span></div></div>
+    <div class="kpi-card"><div class="k-label">مصعّد</div><div class="k-row"><span class="k-val" style="color:var(--orange)">5</span><span class="k-delta dn">+2</span></div></div>
+    <div class="kpi-card"><div class="k-label">تجاوز SLA</div><div class="k-row"><span class="k-val" style="color:var(--red)">2</span><span class="k-delta dn">⚠</span></div></div>
+    <div class="kpi-card"><div class="k-label">مغلق اليوم</div><div class="k-row"><span class="k-val" style="color:var(--green)">31</span><span class="k-delta up">↑</span></div></div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content-area">
+    <!-- LIST PANEL -->
+    <div class="list-panel">
+      <div class="list-head">
+        <h3>التيكيتس</h3>
+        <div class="filter-pills">
+          <button class="fp active">الكل</button>
+          <button class="fp">مفتوح</button>
+          <button class="fp">مصعّد</button>
+          <button class="fp">مغلق</button>
+        </div>
+      </div>
+      <div class="ticket-list">
+        <div class="tk-item sel">
+          <div class="tk-row1"><span class="tk-id">TKT-A8F3E2B1</span><span class="tk-ago">5 دقائق</span></div>
+          <div class="tk-tags"><span class="tag open">مفتوح</span><span class="tag drv">سائق</span></div>
+          <div class="tk-desc">طلب #45231 — مندوب لم يصل</div>
+          <div class="tk-meta">ماكدونالدز · الرياض</div>
+        </div>
+        <div class="tk-item">
+          <div class="tk-row1"><span class="tk-id">TKT-B2C4D1E9</span><span class="tk-ago">12 دقيقة</span></div>
+          <div class="tk-tags"><span class="tag esc">مصعّد</span><span class="tag rst">مطعم</span></div>
+          <div class="tk-desc">طلب #45208 — طلب خاطئ</div>
+          <div class="tk-meta">البيك · جدة</div>
+        </div>
+        <div class="tk-item">
+          <div class="tk-row1"><span class="tk-id">TKT-F1A9C3D7</span><span class="tk-ago">30 دقيقة</span></div>
+          <div class="tk-tags"><span class="tag closed">مغلق</span><span class="tag drv">سائق</span></div>
+          <div class="tk-desc">طلب #45190 — تأخير في التوصيل</div>
+          <div class="tk-meta">هرفي · الدمام</div>
+        </div>
+        <div class="tk-item">
+          <div class="tk-row1"><span class="tk-id">TKT-D5E7F8A2</span><span class="tk-ago">1 ساعة</span></div>
+          <div class="tk-tags"><span class="tag open">مفتوح</span><span class="tag rst">مطعم</span></div>
+          <div class="tk-desc">طلب #45177 — عنصر ناقص</div>
+          <div class="tk-meta">كنتاكي · الرياض</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel">
+      <div class="det-head">
+        <div class="dh-left">
+          <span class="dh-id">TKT-A8F3E2B1</span>
+          <span class="tag open">مفتوح</span>
+          <span class="tag drv">سائق</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="action-btn resolve">✅ إغلاق</button>
+          <button class="action-btn escalate">⬆ تصعيد</button>
+        </div>
+      </div>
+
+      <div class="info-bar">
+        <div class="info-item"><span class="il">رقم الطلب</span><span class="iv">#45231</span></div>
+        <div class="info-item"><span class="il">المندوب</span><span class="iv">أحمد خالد</span></div>
+        <div class="info-item"><span class="il">المدينة</span><span class="iv">الرياض</span></div>
+        <div class="info-item"><span class="il">البراند</span><span class="iv">ماكدونالدز</span></div>
+        <div class="info-item"><span class="il">SLA</span><span class="iv" style="color:var(--green)">⏱ 8 دقائق</span></div>
+      </div>
+
+      <div class="chat-area">
+        <div class="bubble customer">السلام عليكم، المندوب لم يصل حتى الآن وقد مضى 30 دقيقة<span class="btime">العميل — 10:30 ص</span></div>
+        <div class="bubble ai-bot">مرحباً بك! نعتذر عن التأخير. دعني أتحقق من موقع المندوب...<span class="btime">10:30 ص</span></div>
+        <div class="bubble ai-bot">المندوب أحمد خالد على بعد 3 كم من موقعك. الوقت المتوقع 5 دقائق.<span class="btime">10:31 ص</span></div>
+        <div class="bubble agent-msg">تم التواصل مع المندوب وهو في الطريق إليك. نعتذر عن التأخير.<span class="btime">الإيجنت — 10:35 ص</span></div>
+      </div>
+
+      <div class="input-bar">
+        <input placeholder="اكتب رسالتك...">
+        <button class="send-btn">إرسال ↩</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

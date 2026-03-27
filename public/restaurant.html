@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlShrouq Support — Restaurant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    .chat-container {
+      width: 420px;
+      max-width: 100vw;
+      height: 100vh;
+      max-height: 720px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 480px) {
+      .chat-container { border-radius: 0; max-height: 100vh; height: 100vh; }
+      body { align-items: stretch; }
+    }
+
+    /* ===== HEADER ===== */
+    .chat-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header .logo {
+      width: 42px; height: 42px;
+      background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #1a1a2e; font-size: 13px; flex-shrink: 0;
+    }
+
+    .chat-header .info h3 { font-size: 16px; margin-bottom: 2px; }
+    .chat-header .info span { font-size: 12px; opacity: 0.8; }
+
+    .status-dot {
+      width: 8px; height: 8px; background: #4ade80;
+      border-radius: 50%; display: inline-block; margin-left: 6px;
+    }
+
+    .header-badge {
+      margin-right: auto;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+
+    /* ===== MESSAGES ===== */
+    .messages {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      background: #f8f9fa;
+    }
+
+    .message {
+      max-width: 82%; padding: 12px 16px; border-radius: 16px;
+      font-size: 14px; line-height: 1.6;
+      animation: fadeIn 0.3s ease; white-space: pre-wrap;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      background: #fff; color: #333; align-self: flex-start;
+      border: 1px solid #e5e7eb; border-bottom-right-radius: 4px;
+    }
+
+    .message.user {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff; align-self: flex-end; border-bottom-left-radius: 4px;
+    }
+
+    .message.system {
+      background: #e0f2fe; color: #0369a1; align-self: center;
+      font-size: 12px; border-radius: 10px; text-align: center; max-width: 90%;
+    }
+
+    .message .time { font-size: 10px; opacity: 0.5; margin-top: 6px; display: block; }
+
+    /* ===== TYPING ===== */
+    .typing {
+      display: none; align-self: flex-start; padding: 12px 20px;
+      background: #fff; border-radius: 16px; border: 1px solid #e5e7eb;
+    }
+    .typing.show { display: flex; gap: 4px; align-items: center; }
+    .typing span { width: 8px; height: 8px; background: #999; border-radius: 50%; animation: bounce 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+    /* ===== INPUT ===== */
+    .input-area {
+      padding: 14px 16px; background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex; gap: 10px; align-items: center;
+    }
+
+    .input-area input {
+      flex: 1; padding: 12px 16px; border: 1.5px solid #e5e7eb;
+      border-radius: 24px; font-size: 14px; outline: none;
+      direction: rtl; font-family: inherit; transition: border-color 0.2s;
+    }
+    .input-area input:focus { border-color: #1a1a2e; }
+
+    .send-btn {
+      width: 44px; height: 44px; border: none;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff; border-radius: 50%; cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s; flex-shrink: 0;
+    }
+    .send-btn:hover { transform: scale(1.08); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===== ESCALATION ===== */
+    .escalate-bar {
+      display: none; padding: 10px 16px;
+      background: #fef3c7; border-top: 1px solid #fbbf24; text-align: center;
+    }
+    .escalate-bar.show { display: block; }
+    .escalate-btn {
+      padding: 8px 20px; border: 2px solid #d97706; background: #fff;
+      color: #d97706; border-radius: 20px; font-size: 13px;
+      cursor: pointer; font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .escalate-btn:hover { background: #d97706; color: #fff; }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; flex-direction: column; height: 100%; }
+    .screen.active { display: flex; }
+
+    /* ===== WELCOME ===== */
+    .welcome {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 30px; text-align: center; gap: 20px;
+    }
+    .welcome-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 36px; color: #fff;
+    }
+    .welcome h2 { color: #1a1a2e; font-size: 20px; }
+    .welcome p { color: #666; font-size: 14px; line-height: 1.6; }
+
+    /* ===== ORDER INPUT ===== */
+    .order-form {
+      width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .order-form input {
+      padding: 14px 16px; border: 1.5px solid #e5e7eb; border-radius: 14px;
+      font-size: 14px; outline: none; direction: ltr; text-align: center;
+      font-family: inherit; transition: border-color 0.2s;
+    }
+    .order-form input:focus { border-color: #1a1a2e; }
+    .order-form input::placeholder { direction: rtl; text-align: right; }
+
+    .start-btn {
+      padding: 14px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff; font-size: 15px; cursor: pointer;
+      font-weight: 600; font-family: inherit; transition: transform 0.2s;
+    }
+    .start-btn:hover { transform: scale(1.02); }
+    .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===== CATEGORY ===== */
+    .cat-screen { flex: 1; padding: 24px; overflow-y: auto; }
+    .cat-screen h3 { color: #1a1a2e; margin-bottom: 6px; font-size: 17px; }
+    .cat-screen p { color: #666; font-size: 13px; margin-bottom: 18px; }
+    .cat-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .cat-item {
+      padding: 16px 18px; border: 1.5px solid #e5e7eb; border-radius: 14px;
+      cursor: pointer; transition: all 0.2s; display: flex;
+      justify-content: space-between; align-items: center;
+      font-family: inherit; background: #fff;
+    }
+    .cat-item:hover { border-color: #1a1a2e; background: #f8f9ff; }
+    .cat-item .label-ar { font-size: 15px; font-weight: 600; color: #333; }
+    .cat-item .label-en { font-size: 12px; color: #999; }
+    .cat-item .arrow { font-size: 18px; color: #999; transform: scaleX(-1); }
+
+    .back-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .back-btn {
+      background: none; border: none; font-size: 22px;
+      cursor: pointer; color: #1a1a2e; padding: 4px; transform: scaleX(-1);
+    }
+    .back-btn:hover { opacity: 0.6; }
+
+    /* ===== ORDER INFO BAR ===== */
+    .order-info-bar {
+      display: none;
+      background: #f0f4ff;
+      padding: 10px 16px;
+      border-bottom: 1px solid #dbeafe;
+      font-size: 12px;
+      color: #1e40af;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .order-info-bar.show { display: block; }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+    .lang-toggle {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 4px 12px; border-radius: 16px;
+      cursor: pointer; font-size: 12px; font-family: inherit; z-index: 10;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.25); }
+
+    [dir="ltr"] .input-area input { direction: ltr; }
+    [dir="ltr"] .order-form input::placeholder { direction: ltr; text-align: left; }
+  </style>
+</head>
+<body>
+
+<div class="chat-container" style="position:relative">
+  <button class="lang-toggle" onclick="i18n.toggleLang()">🌐 EN</button>
+  <div class="chat-header">
+    <div class="logo">SQ</div>
+    <div class="info">
+      <h3>AlShrouq Support</h3>
+      <span><span class="status-dot"></span> <span data-i18n="chat_restaurant_title">دعم المطاعم</span></span>
+    </div>
+    <div class="header-badge">🍽️ Restaurant</div>
+  </div>
+
+  <!-- Order Info Bar (shown when redirected from AlShrouq dashboard) -->
+  <div class="order-info-bar" id="orderInfoBar">
+    <span id="orderInfoText">—</span>
+  </div>
+
+  <!-- Screen 1: Welcome + Order info -->
+  <div class="screen active" id="welcomeScreen">
+    <div class="welcome">
+      <div class="welcome-icon">🍽️</div>
+      <h2 data-i18n="chat_welcome_restaurant">مرحبا بك في دعم المطاعم</h2>
+      <p data-i18n="chat_welcome_restaurant_desc">ادخل بيانات المشكلة عشان نقدر نساعدك</p>
+      <div class="order-form">
+        <input type="text" id="restaurantName" data-i18n-placeholder="chat_restaurant_name" placeholder="اسم المطعم">
+        <input type="text" id="branchName" data-i18n-placeholder="chat_branch_name" placeholder="اسم الفرع">
+        <input type="text" id="orderId" data-i18n-placeholder="chat_order_id" placeholder="رقم الأوردر (اختياري)">
+        <button class="start-btn" onclick="startSupport()" data-i18n="chat_start">ابدأ الدعم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Category -->
+  <div class="screen" id="categoryScreen">
+    <div class="cat-screen">
+      <div class="back-row">
+        <button class="back-btn" onclick="goBack('welcome')">←</button>
+        <h3 data-i18n="chat_select_issue">اختر نوع المشكلة</h3>
+      </div>
+      <p data-i18n="chat_select_issue_desc">اختر التصنيف اللي يوصف مشكلتك</p>
+      <div class="cat-list" id="catList"></div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Chat -->
+  <div class="screen" id="chatScreen">
+    <div class="messages" id="messages">
+      <div class="typing" id="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="escalate-bar" id="escalateBar">
+      <button class="escalate-btn" onclick="escalate()" data-i18n="chat_escalate">🧑‍💻 تواصل مع الدعم</button>
+    </div>
+    <div class="input-area">
+      <input type="text" id="msgInput" data-i18n-placeholder="chat_type_msg" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/i18n.js"></script>
+<script>
+  const API = window.location.origin;
+  const socket = io(API);
+
+  // === Read context from URL params (when redirected from AlShrouq dashboard) ===
+  // Usage: restaurant.html?order_id=ORD-123&restaurant=KFC&branch=Maadi&brand=KFC&restaurant_id=REST-001
+  const params = new URLSearchParams(window.location.search);
+  let restaurantName = params.get('restaurant') || '';
+  let branchName = params.get('branch') || '';
+  let orderId = params.get('order_id') || '';
+  let restaurantId = params.get('restaurant_id') || '';
+  let brandName = params.get('brand') || restaurantName;
+  let category = '';
+  let ticketId = '';
+  let messageCount = 0;
+
+  // If URL params exist, skip welcome screen → go to category directly
+  if (restaurantName && orderId) {
+    // Show order info bar
+    const bar = document.getElementById('orderInfoBar');
+    bar.classList.add('show');
+    bar.querySelector('#orderInfoText').textContent =
+      `📦 Order: ${orderId} | 🍽️ ${restaurantName} | 📍 ${branchName || '—'}`;
+    // Pre-fill form fields (in case user goes back)
+    if (document.getElementById('restaurantName')) document.getElementById('restaurantName').value = restaurantName;
+    if (document.getElementById('branchName')) document.getElementById('branchName').value = branchName;
+    if (document.getElementById('orderId')) document.getElementById('orderId').value = orderId;
+    // Auto-proceed to category selection
+    startSupport();
+  }
+
+  // ===== Socket.io listeners =====
+  socket.on('new_message', (data) => {
+    if (data.ticket_id !== ticketId) return;
+    // Only show messages from agent (user & assistant are already shown locally)
+    if (data.role === 'agent') {
+      addMessage('bot', `🧑‍💻 رد من فريق الدعم:\n${data.content}`);
+    }
+  });
+
+  socket.on('ticket_escalated', (data) => {
+    if (data.ticket_id !== ticketId) return;
+    addMessage('system', '⬆️ تم تحويل التكت لفريق الدعم — Escalated to agent');
+  });
+
+  socket.on('ticket_closed', (data) => {
+    if (data.ticket_id !== ticketId) return;
+    addMessage('system', '✅ تم إغلاق التكت — Ticket closed');
+    document.getElementById('msgInput').disabled = true;
+    document.getElementById('sendBtn').disabled = true;
+    document.getElementById('escalateBar').classList.remove('show');
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goBack(to) {
+    if (to === 'welcome') showScreen('welcomeScreen');
+    else if (to === 'category') showScreen('categoryScreen');
+  }
+
+  // Start support — get restaurant info
+  async function startSupport() {
+    // If not already set from URL params, read from form
+    if (!restaurantName) restaurantName = document.getElementById('restaurantName').value.trim();
+    if (!branchName) branchName = document.getElementById('branchName').value.trim();
+    if (!orderId) orderId = document.getElementById('orderId').value.trim() || 'N/A';
+    if (!brandName) brandName = restaurantName;
+    if (!restaurantId) restaurantId = restaurantName;
+
+    if (!restaurantName) {
+      document.getElementById('restaurantName').style.borderColor = '#ef4444';
+      return;
+    }
+
+    // Show order info bar if not already shown
+    if (orderId && orderId !== 'N/A') {
+      const bar = document.getElementById('orderInfoBar');
+      bar.classList.add('show');
+      bar.querySelector('#orderInfoText').textContent =
+        `📦 Order: ${orderId} | 🍽️ ${restaurantName} | 📍 ${branchName || '—'}`;
+    }
+
+    showScreen('categoryScreen');
+
+    try {
+      const res = await fetch(`${API}/api/ai/categories/restaurant`);
+      const data = await res.json();
+      const list = document.getElementById('catList');
+      list.innerHTML = '';
+
+      data.categories.forEach(cat => {
+        const item = document.createElement('button');
+        item.className = 'cat-item';
+        item.innerHTML = `
+          <div>
+            <div class="label-ar">${cat.label_ar}</div>
+            <div class="label-en">${cat.label_en}</div>
+          </div>
+          <div class="arrow">›</div>
+        `;
+        item.onclick = () => selectCategory(cat.id, cat.label_ar);
+        list.appendChild(item);
+      });
+    } catch (e) {
+      document.getElementById('catList').innerHTML =
+        `<p style="color:red;text-align:center;padding:20px">${i18n.t('server_not_running')}</p>`;
+    }
+  }
+
+  async function selectCategory(catId, catLabel) {
+    category = catId;
+    showScreen('chatScreen');
+
+    try {
+      const res = await fetch(`${API}/api/tickets/create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_id: orderId,
+          restaurant_id: restaurantId,
+          branch_name: branchName,
+          brand_name: brandName,
+          ticket_type: 'restaurant',
+          category: catId
+        })
+      });
+      const data = await res.json();
+      ticketId = data.ticket.ticket_id;
+      socket.emit('join_ticket', ticketId);
+    } catch (e) {
+      ticketId = 'rest-' + Date.now();
+    }
+
+    addMessage('system', `🍽️ ${restaurantName} — ${branchName}${orderId !== 'N/A' ? ' — Order: ' + orderId : ''}`);
+    addMessage('bot', `${i18n.t('chat_ai_hello')}\n${i18n.t('chat_category_selected')} ${catLabel}\n\n${i18n.t('chat_how_help')}`);
+    messageCount = 0;
+    document.getElementById('msgInput').focus();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    addMessage('user', text);
+    messageCount++;
+
+    const typing = document.getElementById('typing');
+    typing.classList.add('show');
+    scrollToBottom();
+
+    try {
+      const res = await fetch(`${API}/api/ai/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticket_id: ticketId,
+          message: text,
+          ticket_context: {
+            order_id: orderId,
+            restaurant_id: restaurantId,
+            branch_name: branchName,
+            brand_name: brandName,
+            ticket_type: 'restaurant',
+            category: category
+          }
+        })
+      });
+
+      const data = await res.json();
+      typing.classList.remove('show');
+
+      if (data.success) {
+        addMessage('bot', data.response);
+        if (messageCount >= 2 || data.should_escalate) {
+          document.getElementById('escalateBar').classList.add('show');
+        }
+      } else {
+        addMessage('bot', i18n.t('chat_error'));
+      }
+    } catch (e) {
+      typing.classList.remove('show');
+      addMessage('bot', i18n.t('server_not_running'));
+    }
+  }
+
+  function escalate() {
+    socket.emit('request_escalation', { ticket_id: ticketId });
+    addMessage('bot', i18n.t('chat_escalated_msg'));
+    document.getElementById('escalateBar').classList.remove('show');
+    document.getElementById('msgInput').disabled = true;
+    document.getElementById('sendBtn').disabled = true;
+  }
+
+  function addMessage(type, text) {
+    const messages = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${type}`;
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = text + (type !== 'system' ? `<span class="time">${now}</span>` : '');
+    messages.insertBefore(div, document.getElementById('typing'));
+    scrollToBottom();
+  }
+
+  function scrollToBottom() {
+    const messages = document.getElementById('messages');
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  i18n.init();
+</script>
+</body>
+</html>

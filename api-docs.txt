@@ -1,0 +1,27 @@
+
+--- PAGE 1 ---
+Alshrouq  Post Create Order  URL: https://alshrouqdelivery.com/api/integration/{{API_TOKEN}}/orders/create  Method: POST  Body   :  branch_lat   Required   if   ''branch_id   '' is missing  branch_lng   Required   if   ''branch_id   '' is missing  branch_id  Required   if   ''branch_lat' '  &   ''branch_lng '' are missing  client_order_id   Optional  value   Order   value   (Optional   (  payment_type  Required , must be either  1 = CASH, 2 = CREDIT  preparation_time   Optional, must be   integer >= 0 if  provided
+
+--- PAGE 2 ---
+customer_lat   Customer   latitude.   (Optional   (  customer_lng   Customer   longitude.   (Optional   (  customer_address   Customer address string with   street  name,   area   and   building.   (Optional   (  customer_phone   Required, must follow KSA phone  rules  ) ex : 501234567 )  customer_name   Required   must be string  deliver_at   Must be a future   date time   in 'Y - m - d  H:i:s' format   (Optional   (  details   (Optional)   to   add   note   to   order,  must be string if provided  Example  curl   -- location  'http://al_shrouq_express_system.test/api/integration/ {{API_TOKEN}} /orders/crea  te'   \  -- header   'Content - Type:   application/json'   \  -- data   '{  "branch_lat" :   24.7136 ,  "branch_lng" :   46.6753 ,  "branch_id" :   null ,  "client_or der_id" :   "12345" ,  "value" :   100.50 ,  "payment_type" :   1 ,  "preparation_time" :   30 ,  "customer_lat" :   24.7136 ,  "customer_lng" :   46.6753 ,  "customer_address" :   "123   Main   St" ,  "customer_phone" :   "501234567" ,  "customer_name" :   "Ahmed" ,  "deliver_at" :   "2029 - 05 - 20   14:00:00" ,  "details" :   "Extra   sauce,   no   onions"  } '
+
+--- PAGE 3 ---
+List   of   available   order   statuses  Status   ID   Status   Description  1   Order   created  2   Pending   driver   acceptance  4   Pending   order   preparation  16   Arrived   to   pickup  6   Order   picked   up  8   Arrived   to   dropoff  9   Order   delivered  10   Order   cancelled  17   Driver   accepted   the   order  21   Order   Cancellation   is   being  Processed
+
+--- PAGE 4 ---
+Request :  Response :
+
+--- PAGE 5 ---
+Post Update Order  URL:   https://alshrouqdelivery.com/api/ integration /{{API_TOKEN}}/order s / u pdate  Method: POST  Example:  curl   -- location  'http://al_shrouq_express_system.test/api/integration/C34yIn0TFQ7pECGJsjlMVEqScohsc  x7YoPjxeSj3mrpCTmwtO8dHjwGUyZaC5BGGZ9Zy19QZA0x2E1X5/orders/update'   \  -- header   'Content - Type:   application/json '   \  -- data   '{  "order_id" :   609842 ,  "details" :   "Extra   sauce,   no   onions" ,  "value" :   100.50 ,  "payment_type" :   1 ,  "customer_lat" :   24.7136 ,  "customer_lng" :   46.6753 ,  "customer_address" :   "123   Main   St" ,  "customer_phone" :   "501234567" ,  "customer_name" :   "Ahmed"  } '  Body :  Response :
+
+--- PAGE 6 ---
+
+
+--- PAGE 7 ---
+Get Order  URL:   https://alshrouqdelivery.com/api/ integration /{{API_TOKEN}}/order s /get  Method: POST  Example request:  Response:
+
+--- PAGE 8 ---
+Get Cancel Order  Method: POST  URL:   https://alshrouqdelivery.com/api/ integration /{{API_TOKEN}}/order/cancel  Example request:  Response:  Postman Collection URL:  https://documenter.getpostman.com/view/11012879/2sB2iwFENo
+
+--- PAGE 9 ---
+
